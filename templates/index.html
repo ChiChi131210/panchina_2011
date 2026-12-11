@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panchina 2011 — Serie A 2011/12</title>
+  <style>
+    :root {
+      --bg-sky: #f0f7ff;
+      --bg-sun: #fffbeb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --campo: #16a34a;
+      --campo-bright: #22c55e;
+      --campo-light: #dcfce7;
+      --azzurro: #0284c7;
+      --azzurro-light: #e0f2fe;
+      --oro: #f59e0b;
+      --oro-light: #fef3c7;
+      --corallo: #ef4444;
+      --corallo-light: #fee2e2;
+      --border: #cbd5e1;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-sun), transparent 45%),
+        radial-gradient(circle at 88% 12%, #e0f2fe, transparent 45%),
+        linear-gradient(180deg, var(--bg-sky) 0%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(90deg, #0284c7 0%, #16a34a 65%, #eab308 100%);
+      color: #ffffff;
+      padding: 18px 28px;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .brand-badge {
+      background: #ffffff;
+      color: var(--campo);
+      font-weight: 900;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .brand h1 { margin: 0; font-size: 1.5rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+    .brand p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.95; }
+
+    .user-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.22);
+      padding: 8px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .container { max-width: 1280px; margin: 24px auto; padding: 0 20px 56px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    h2 { margin: 0 0 14px; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+    h3 { margin: 16px 0 10px; font-size: 1.08rem; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 20px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+
+    button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.03); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-green { background: linear-gradient(135deg, var(--campo-bright), var(--campo)); color: #ffffff; }
+    .btn-blue { background: linear-gradient(135deg, #38bdf8, var(--azzurro)); color: #ffffff; }
+    .btn-gold { background: linear-gradient(135deg, #fbbf24, var(--oro)); color: #1e293b; }
+    .btn-red { background: var(--corallo-light); color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-light { background: #ffffff; color: var(--ink); }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .pill-facile { background: var(--campo-light); color: #15803d; }
+    .pill-medio { background: var(--azzurro-light); color: #0369a1; }
+    .pill-difficile { background: var(--oro-light); color: #b45309; }
+    .pill-chiuso { background: var(--corallo-light); color: #b91c1c; }
+
+    .form-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-right: 4px;
+      color: #ffffff;
+    }
+    .dot-V { background: #16a34a; }
+    .dot-P { background: #f59e0b; }
+    .dot-S { background: #ef4444; }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .tab-btn {
+      background: #f1f5f9;
+      color: var(--ink);
+      padding: 9px 15px;
+      border-radius: 10px;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #38bdf8, var(--azzurro));
+      color: #ffffff;
+    }
+
+    .formation-box {
+      background: #f0fdf4;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .formation-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .fmt-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid #cbd5e1;
+      padding: 8px 14px;
+    }
+    .fmt-btn.active {
+      background: var(--campo);
+      color: #ffffff;
+      border-color: var(--campo);
+    }
+
+    .pitch-preview {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      background: linear-gradient(180deg, #15803d 0%, #16a34a 100%);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .pitch-preview { grid-template-columns: 1fr 1fr; }
+    }
+
+    .pitch-col {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+
+    .pitch-col strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #fef08a;
+    }
+
+    .stamina-bar {
+      width: 68px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    .stamina-fill { height: 100%; border-radius: 999px; }
+
+    .market-toolbar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .market-toolbar { grid-template-columns: 1fr; }
+    }
+
+    .career-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .career-box {
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 15px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+
+    .match-banner {
+      background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-top: 16px;
+    }
+
+    .score-line {
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin: 6px 0;
+      color: var(--ink);
+    }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.89rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: var(--azzurro-light); color: #075985; font-weight: 700; position: sticky; top: 0; }
+
+    .highlight-row { background: #fef9c3 !important; font-weight: 700; }
+    .next-fixture-row { background: #e0f2fe !important; font-weight: 700; }
+
+    .ruolo-badge { padding: 3px 8px; border-radius: 8px; font-weight: 700; font-size: 0.76rem; }
+    .POR { background: #fef08a; color: #854d0e; }
+    .DIF { background: #dbeafe; color: #1d4ed8; }
+    .CEN { background: #dcfce7; color: #15803d; }
+    .ATT { background: #fee2e2; color: #b91c1c; }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-weight: 600;
+      display: none;
+    }
+    .alert.ok { display: block; background: var(--campo-light); color: #14532d; border: 1px solid #86efac; }
+    .alert.err { display: block; background: var(--corallo-light); color: #7f1d1d; border: 1px solid #fca5a5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">SA '11/12</div>
+      <div>
+        <h1>Panchina 2011</h1>
+        <p>Gestionale Carriera Serie A 2011/12 · Tattica, Calendario, Coppa & Mercato</p>
+      </div>
+    </div>
+    <div class="user-bar" id="userBar"><span>Ospite</span></div>
+  </header>
+
+  <div class="container">
+    <div id="alertBox" class="alert"></div>
+
+    <div id="authSection" class="card">
+      <h2>Accedi o Crea il tuo Account Allenatore</h2>
+      <p style="color: var(--muted); margin-top: 0;">
+        I tuoi account e fino a <strong>{{ max_careers }} carriere</strong> vengono salvati nel database.
+      </p>
+      <div class="grid-2">
+        <div class="career-box">
+          <h3>Accedi</h3>
+          <div class="form-group">
+            <label for="loginUser">Nome utente</label>
+            <input id="loginUser" type="text" placeholder="es. mister_conte" />
+          </div>
+          <div class="form-group">
+            <label for="loginPass">Password</label>
+            <input id="loginPass" type="password" placeholder="La tua password" />
+          </div>
+          <button class="btn-blue" onclick="handleLogin()">Entra in Panchina</button>
+        </div>
+
+        <div class="career-box">
+          <h3>Registrati</h3>
+          <div class="form-group">
+            <label for="regUser">Nuovo nome utente</label>
+            <input id="regUser" type="text" placeholder="3-24 caratteri" />
+          </div>
+          <div class="form-group">
+            <label for="regPass">Scegli una password</label>
+            <input id="regPass" type="password" placeholder="Almeno 4 caratteri" />
+          </div>
+          <button class="btn-green" onclick="handleRegister()">Crea Account</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="gameSection" style="display: none;">
+      <div id="careerMenuSection">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <h2 style="margin: 0;">Menu Carriere (<span id="careerCount">0</span>/{{ max_careers }})</h2>
+            <span class="pill pill-medio">Base Storica: Serie A 2011/12</span>
+          </div>
+          <div id="careersContainer" class="career-list" style="margin-top: 16px;"></div>
+        </div>
+
+        <div class="card">
+          <h2>Nuova Carriera Serie A 2011/12</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="careerName">Nome della carriera</label>
+              <input id="careerName" type="text" placeholder="es. Scudetto con la Juve" />
+            </div>
+            <div class="form-group">
+              <label for="teamSelect">Squadra di Serie A (2011/12)</label>
+              <select id="teamSelect"></select>
+            </div>
+            <div class="form-group">
+              <label for="difficultySelect">Difficoltà</label>
+              <select id="difficultySelect">
+                <option value="facile">Facile (più budget, IA più morbida)</option>
+                <option value="medio" selected>Medio (equilibrio reale)</option>
+                <option value="difficile">Difficile (budget ridotto, IA più competitiva)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="initFormationSelect">Modulo iniziale</label>
+              <select id="initFormationSelect">
+                <option value="4-4-2" selected>4-4-2 (Classico bilanciato)</option>
+                <option value="4-3-3">4-3-3 (Tridente offensivo)</option>
+                <option value="3-5-2">3-5-2 (Centrocampo folto)</option>
+                <option value="4-2-3-1">4-2-3-1 (Trequartista)</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-gold" onclick="handleCreateCareer()">Avvia Nuova Carriera</button>
+        </div>
+      </div>
+
+      <div id="activeCareerPanel" class="card" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <button class="btn-light" style="border: 2px solid #cbd5e1; padding: 7px 12px; font-size: 0.85rem;" onclick="goToCareerMenu()">
+                🏠 Menu Carriere
+              </button>
+              <h2 id="activeTitle" style="margin: 0;"></h2>
+            </div>
+            <p id="activeMeta" style="margin: 6px 0 0; color: var(--muted);"></p>
+            <p id="objectiveLine" style="margin: 4px 0 0; font-size: 0.9rem; color: #0369a1; font-weight: 700;"></p>
+            <div style="margin-top: 6px; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.88rem;">
+              <span><strong>Coppa Italia:</strong> <span id="cupStatusText"></span></span>
+              <span><strong>Forma:</strong> <span id="recentFormDots"></span></span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+            <span id="activeBudgetPill" class="pill pill-facile" style="font-size: 0.95rem;"></span>
+            <span id="moralePill" class="pill pill-medio" style="font-size: 0.9rem;"></span>
+            <button id="trainBtn" class="btn-gold" style="font-size: 0.88rem; padding: 10px 14px;" onclick="trainSquad()">
+              ⚡ Ritiro (+1 OVR & Energia · €1.5M)
+            </button>
+            <button id="playMatchBtn" class="btn-green" style="font-size: 1rem; padding: 11px 18px;" onclick="playMatch()">
+              ▶ Gioca Partita
+            </button>
+            <button id="simRestBtn" class="btn-blue" style="font-size: 0.9rem; padding: 11px 14px;" onclick="simRestSeason()">
+              ⏩ Simula Resto Stagione
+            </button>
+            <button id="nextSeasonBtn" class="btn-gold" style="display: none; font-size: 1rem; padding: 11px 20px;" onclick="nextSeason()">
+              🏆 Nuova Stagione
+            </button>
+          </div>
+        </div>
+
+        <div id="lastMatchBox" class="match-banner" style="display: none;"></div>
+
+        <div class="nav-tabs">
+          <button id="tab-campo" class="tab-btn active" onclick="switchTab('campo')">📊 Classifica & Stats</button>
+          <button id="tab-calendario" class="tab-btn" onclick="switchTab('calendario')">📅 Calendario (38G)</button>
+          <button id="tab-rosa" class="tab-btn" onclick="switchTab('rosa')">👕 Rosa & Titolari</button>
+          <button id="tab-mercato" class="tab-btn" onclick="switchTab('mercato')">💼 Calciomercato</button>
+        </div>
+
+        <div id="section-campo">
+          <h3>Classifica Serie A (<span id="standingsSeason"></span>)</h3>
+          <div style="max-height: 460px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Squadra</th>
+                  <th>G</th>
+                  <th>V</th>
+                  <th>P</th>
+                  <th>S</th>
+                  <th>GF:GS</th>
+                  <th>Pt</th>
+                </tr>
+              </thead>
+              <tbody id="standingsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="grid-2" style="margin-top: 18px;">
+            <div id="scorersSection" style="display: none;">
+              <h3>Marcatori Stagionali della Tua Squadra</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Calciatore</th>
+                    <th>Gol</th>
+                  </tr>
+                </thead>
+                <tbody id="scorersBody"></tbody>
+              </table>
+            </div>
+
+            <div id="historySection" style="display: none;">
+              <h3>Albo d'Oro Stagioni Completate</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Stagione</th>
+                    <th>Piazzamento</th>
+                    <th>Punti</th>
+                    <th>Coppa / Obiettivo</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="section-calendario" style="display: none;">
+          <h3>Calendario Stagione (38 Giornate)</h3>
+          <div style="max-height: 520px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>G</th>
+                  <th>Match</th>
+                  <th>Stadio</th>
+                  <th>Esito</th>
+                </tr>
+              </thead>
+              <tbody id="calendarBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="section-rosa" style="display: none;">
+          <div class="formation-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong>Lavagna Tattica — Scegli Formazione:</strong>
+              <span id="squadRoleCounts" style="font-size: 0.85rem; color: var(--muted);"></span>
+            </div>
+            <div class="formation-buttons" id="formationButtons"></div>
+            <div id="formationDesc" style="font-size: 0.88rem; color: var(--muted);"></div>
+            <div id="formationWarning" style="font-size: 0.85rem; font-weight: 700; color: #b45309; margin-top: 6px;"></div>
+            <div id="pitchPreview" class="pitch-preview"></div>
+          </div>
+
+          <h3>Tua Rosa (<span id="startersCountText">0/11</span> Titolari · Gestisci turn-over e cessioni)</h3>
+          <div style="max-height: 440px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Giocatore</th>
+                  <th>Ruolo</th>
+                  <th>OVR</th>
+                  <th>Condizione</th>
+                  <th>Valore</th>
+                  <th>Titolare</th>
+                  <th>Mercato</th>
+                </tr>
+              </thead>
+              <tbody id="squadBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="section-mercato" style="display: none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin-bottom:6px;">Calciomercato — Cerca & Acquista (Serie A & Star)</h3>
+            <span id="marketWindowBadge" class="pill pill-facile"></span>
+          </div>
+          <div class="market-toolbar">
+            <input
+              id="marketSearchInput"
+              type="text"
+              placeholder="Cerca nome o club (es. Buffon, Ibrahimovic, Napoli...)"
+              oninput="renderMarketTable()"
+            />
+            <select id="marketRoleFilter" onchange="renderMarketTable()">
+              <option value="ALL">Tutti i ruoli</option>
+              <option value="POR">Portieri (POR)</option>
+              <option value="DIF">Difensori (DIF)</option>
+              <option value="CEN">Centrocampisti (CEN)</option>
+              <option value="ATT">Attaccanti (ATT)</option>
+            </select>
+            <select id="marketMaxPrice" onchange="renderMarketTable()">
+              <option value="999">Qualsiasi prezzo</option>
+              <option value="10">Fino a €10M</option>
+              <option value="20">Fino a €20M</option>
+              <option value="30">Fino a €30M</option>
+            </select>
+          </div>
+          <div style="max-height: 460px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Giocatore</th>
+                  <th>Club</th>
+                  <th>Ruolo</th>
+                  <th>OVR</th>
+                  <th>Prezzo</th>
+                  <th>Azione</th>
+                </tr>
+              </thead>
+              <tbody id="marketBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let appState = null;
+    let selectedCareerId = null;
+    let activeTab = "campo";
+
+    function showAlert(msg, type = "ok") {
+      const box = document.getElementById("alertBox");
+      box.className = `alert ${type}`;
+      box.textContent = msg;
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ["campo", "calendario", "rosa", "mercato"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === tabName);
+        document.getElementById(`section-${t}`).style.display = (t === tabName) ? "block" : "none";
+      });
+    }
+
+    function goToCareerMenu() {
+      selectedCareerId = null;
+      renderApp();
+    }
+
+    function openCareer(id) {
+      selectedCareerId = id;
+      activeTab = "campo";
+      renderApp();
+      switchTab("campo");
+    }
+
+    async function loadState() {
+      const res = await fetch("/api/state");
+      appState = await res.json();
+      renderApp();
+    }
+
+    function renderApp() {
+      const userBar = document.getElementById("userBar");
+      const authSection = document.getElementById("authSection");
+      const gameSection = document.getElementById("gameSection");
+      const menuSection = document.getElementById("careerMenuSection");
+      const careerPanel = document.getElementById("activeCareerPanel");
+
+      if (!appState.logged_in) {
+        userBar.innerHTML = `<span>Non connesso</span>`;
+        authSection.style.display = "block";
+        gameSection.style.display = "none";
+        return;
+      }
+
+      userBar.innerHTML = `
+        <span>Mister <strong>${escapeHtml(appState.user.username)}</strong></span>
+        <button class="btn-light" style="padding: 6px 12px; font-size: 0.82rem;" onclick="handleLogout()">Esci</button>
+      `;
+      authSection.style.display = "none";
+      gameSection.style.display = "block";
+
+      const teamSelect = document.getElementById("teamSelect");
+      if (teamSelect.options.length === 0) {
+        appState.teams.forEach(t => {
+          const opt = document.createElement("option");
+          opt.value = t.name;
+          opt.textContent = `${t.name} (${t.citta}) — Budget base €${t.budget_base.toFixed(1)}M`;
+          teamSelect.appendChild(opt);
+        });
+      }
+
+      const activeCareer = selectedCareerId ? appState.careers.find(c => c.id === selectedCareerId) : null;
+      if (activeCareer) {
+        menuSection.style.display = "none";
+        careerPanel.style.display = "block";
+        renderActiveCareer(activeCareer);
+      } else {
+        menuSection.style.display = "block";
+        careerPanel.style.display = "none";
+        renderCareerMenu();
+      }
+    }
+
+    function renderCareerMenu() {
+      document.getElementById("careerCount").textContent = appState.careers.length;
+      const listEl = document.getElementById("careersContainer");
+      listEl.innerHTML = "";
+
+      if (appState.careers.length === 0) {
+        listEl.innerHTML = `<p style="color: var(--muted);">Non hai ancora carriere attive. Creane una qui sotto!</p>`;
+        return;
+      }
+
+      appState.careers.forEach(c => {
+        const card = document.createElement("div");
+        card.className = "career-box";
+        card.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
+            <div>
+              <strong>${escapeHtml(c.career_name)}</strong>
+              <div style="color: var(--azzurro); font-weight: 700; margin-top: 2px;">${escapeHtml(c.team_name)}</div>
+            </div>
+            <span class="pill pill-${c.difficulty}">${c.difficulty.toUpperCase()}</span>
+          </div>
+          <p style="margin: 10px 0; font-size: 0.88rem; color: var(--muted);">
+            Stagione: <strong>${escapeHtml(c.season_label)}</strong> · Giornata <strong>${c.played}/38</strong><br/>
+            Modulo: <strong>${escapeHtml(c.formation)}</strong> · Pt: <strong>${c.points}</strong><br/>
+            Budget: <strong>€${Number(c.budget_mln).toFixed(1)}M</strong>
+          </p>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-green" style="padding:7px 14px; font-size:0.85rem;" onclick="openCareer(${c.id})">Carica Carriera</button>
+            <button class="btn-red" style="padding:7px 12px; font-size:0.85rem;" onclick="deleteCareer(${c.id})">Elimina</button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderActiveCareer(c) {
+      document.getElementById("activeTitle").textContent = `${c.career_name} — ${c.team_name} (${c.stadium})`;
+      document.getElementById("activeMeta").textContent =
+        `Difficoltà: ${c.difficulty.toUpperCase()} · Stagione: ${c.season_label} · Giornata: ${c.played}/38 · ${c.finestra_mercato}`;
+
+      if (c.objective) {
+        document.getElementById("objectiveLine").textContent =
+          `Obiettivo Dirigenza: ${c.objective.label} (Premio fine stagione: +€${Number(c.objective.bonus).toFixed(1)}M)`;
+      }
+
+      document.getElementById("cupStatusText").textContent = c.cup_status || "In corsa";
+      const formEl = document.getElementById("recentFormDots");
+      if (c.recent_form && c.recent_form.length > 0) {
+        formEl.innerHTML = c.recent_form
+          .map(ch => `<span class="form-dot dot-${escapeHtml(ch)}">${escapeHtml(ch)}</span>`)
+          .join("");
+      } else {
+        formEl.innerHTML = `<span style="color:var(--muted);">Nessuna gara giocata</span>`;
+      }
+
+      document.getElementById("activeBudgetPill").textContent = `Budget: €${Number(c.budget_mln).toFixed(1)}M`;
+      document.getElementById("moralePill").textContent = `Morale: ${c.morale}`;
+      document.getElementById("standingsSeason").textContent = c.season_label;
+      document.getElementById("trainBtn").disabled = !c.can_train;
+
+      const marketBadge = document.getElementById("marketWindowBadge");
+      marketBadge.textContent = c.market_open ? `APERTO · ${c.finestra_mercato}` : `CHIUSO · ${c.finestra_mercato}`;
+      marketBadge.className = `pill ${c.market_open ? "pill-facile" : "pill-chiuso"}`;
+
+      const playBtn = document.getElementById("playMatchBtn");
+      const simRestBtn = document.getElementById("simRestBtn");
+      const nextSeasonBtn = document.getElementById("nextSeasonBtn");
+      if (c.played >= 38) {
+        playBtn.style.display = "none";
+        simRestBtn.style.display = "none";
+        nextSeasonBtn.style.display = "inline-block";
+      } else {
+        playBtn.style.display = "inline-block";
+        simRestBtn.style.display = "inline-block";
+        nextSeasonBtn.style.display = "none";
+      }
+
+      // Ultima partita
+      const matchBox = document.getElementById("lastMatchBox");
+      if (c.last_match) {
+        const m = c.last_match;
+        const hScorers = (m.scorers_home || []).map(s => `${s.nome} (${s.minuto}')`).join(", ");
+        const aScorers = (m.scorers_away || []).map(s => `${s.nome} (${s.minuto}')`).join(", ");
+        matchBox.style.display = "block";
+        matchBox.innerHTML = `
+          <div style="font-size: 0.85rem; font-weight: 700; color: #0369a1;">
+            ULTIMA PARTITA · STAGIONE ${escapeHtml(m.season)} · GIORNATA ${m.giornata} · ${escapeHtml(m.stadium || "")}
+          </div>
+          <div class="score-line">${escapeHtml(m.home_team)} ${m.home_goals} – ${m.away_goals} ${escapeHtml(m.away_team)}</div>
+          <div style="font-size: 0.88rem; color: var(--muted);">
+            ${hScorers ? `<strong>${escapeHtml(m.home_team)}:</strong> ${escapeHtml(hScorers)}` : ""}
+            ${hScorers && aScorers ? " · " : ""}
+            ${aScorers ? `<strong>${escapeHtml(m.away_team)}:</strong> ${escapeHtml(aScorers)}` : ""}
+          </div>
+          ${m.cup_note ? `<div style="margin-top: 6px; font-weight: 700; color: #b45309;">🏆 ${escapeHtml(m.cup_note)}</div>` : ""}
+          ${m.injury_note ? `<div style="margin-top: 4px; font-weight: 700; color: #b91c1c;">🏥 ${escapeHtml(m.injury_note)}</div>` : ""}
+        `;
+      } else {
+        matchBox.style.display = "none";
+      }
+
+      // Classifica
+      const stBody = document.getElementById("standingsBody");
+      stBody.innerHTML = "";
+      (c.standings || []).forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (row.team === c.team_name) tr.className = "highlight-row";
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(row.team)}</td>
+          <td>${row.played}</td>
+          <td>${row.won}</td>
+          <td>${row.drawn}</td>
+          <td>${row.lost}</td>
+          <td>${row.gf}:${row.ga}</td>
+          <td><strong>${row.points}</strong></td>
+        `;
+        stBody.appendChild(tr);
+      });
+
+      // Calendario
+      const calBody = document.getElementById("calendarBody");
+      calBody.innerHTML = "";
+      const nextG = c.played + 1;
+      (c.calendar || []).forEach(f => {
+        const tr = document.createElement("tr");
+        if (f.giornata === nextG) tr.className = "next-fixture-row";
+        const matchLabel = f.is_home
+          ? `<strong>${escapeHtml(c.team_name)}</strong> vs ${escapeHtml(f.opponent)}`
+          : `${escapeHtml(f.opponent)} vs <strong>${escapeHtml(c.team_name)}</strong>`;
+        tr.innerHTML = `
+          <td>${f.giornata}ª</td>
+          <td>${matchLabel}</td>
+          <td style="color: var(--muted); font-size: 0.82rem;">${escapeHtml(f.stadium)}</td>
+          <td>${f.result ? `<strong>${escapeHtml(f.result)}</strong>` : (f.giornata === nextG ? `<span class="pill pill-medio">Prossima</span>` : `<span style="color:var(--muted);">—</span>`)}</td>
+        `;
+        calBody.appendChild(tr);
+      });
+
+      // Formazione e Rosa
+      const fmtWrap = document.getElementById("formationButtons");
+      fmtWrap.innerHTML = "";
+      const formations = appState.formations || {};
+      Object.keys(formations).forEach(fmt => {
+        const btn = document.createElement("button");
+        btn.className = `fmt-btn ${c.formation === fmt ? "active" : ""}`;
+        btn.textContent = fmt;
+        btn.onclick = () => setFormation(fmt);
+        fmtWrap.appendChild(btn);
+      });
+      const currentFmtInfo = formations[c.formation];
+      document.getElementById("formationDesc").textContent = currentFmtInfo ? currentFmtInfo.desc : "";
+
+      const cnt = { POR: 0, DIF: 0, CEN: 0, ATT: 0 };
+      const starterByRole = { POR: [], DIF: [], CEN: [], ATT: [] };
+      let startersCnt = 0;
+      c.squad.forEach(p => {
+        if (cnt[p.ruolo] !== undefined) cnt[p.ruolo]++;
+        if (p.starter && (p.injured_days || 0) <= 0) {
+          startersCnt++;
+          if (starterByRole[p.ruolo]) starterByRole[p.ruolo].push(p);
+        }
+      });
+      document.getElementById("squadRoleCounts").textContent =
+        `In rosa: ${cnt.POR} POR · ${cnt.DIF} DIF · ${cnt.CEN} CEN · ${cnt.ATT} ATT`;
+      document.getElementById("startersCountText").textContent = `${startersCnt}/11`;
+
+      // Controllo coerenza titolari vs modulo
+      const warnEl = document.getElementById("formationWarning");
+      if (currentFmtInfo) {
+        const missing = [];
+        ["POR", "DIF", "CEN", "ATT"].forEach(r => {
+          if (starterByRole[r].length < currentFmtInfo[r]) {
+            missing.push(`${currentFmtInfo[r] - starterByRole[r].length} ${r}`);
+          }
+        });
+        warnEl.textContent = missing.length > 0
+          ? `⚠️ Attenzione: per il ${c.formation} ti mancano tra i titolari: ${missing.join(", ")} (penalità resa in campo).`
+          : `✅ Schieramento ottimale per il ${c.formation}!`;
+        warnEl.style.color = missing.length > 0 ? "#b45309" : "#15803d";
+      }
+
+      // Lavagna campo XI
+      const pitchEl = document.getElementById("pitchPreview");
+      pitchEl.innerHTML = ["POR", "DIF", "CEN", "ATT"].map(r => {
+        const req = currentFmtInfo ? currentFmtInfo[r] : 0;
+        const players = starterByRole[r];
+        const listHtml = players.length > 0
+          ? players.map(pl => `<div>• ${escapeHtml(pl.nome)} (${pl.overall})</div>`).join("")
+          : `<div style="opacity:0.75;">Nessuno</div>`;
+        return `<div class="pitch-col"><strong>${r} (${players.length}/${req})</strong>${listHtml}</div>`;
+      }).join("");
+
+      const sqBody = document.getElementById("squadBody");
+      sqBody.innerHTML = "";
+      c.squad.forEach(p => {
+        const stam = p.stamina !== undefined ? p.stamina : 100;
+        const inj = p.injured_days || 0;
+        const stamColor = stam >= 75 ? "#16a34a" : (stam >= 55 ? "#f59e0b" : "#ef4444");
+        const condHtml = inj > 0
+          ? `<span class="pill pill-chiuso">🏥 Out ${inj}G</span>`
+          : `<span class="stamina-bar"><span class="stamina-fill" style="width:${stam}%;background:${stamColor};"></span></span><strong>${stam}%</strong>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(p.nome)}</strong></td>
+          <td><span class="ruolo-badge ${p.ruolo}">${p.ruolo}</span></td>
+          <td>${p.overall}</td>
+          <td>${condHtml}</td>
+          <td>€${Number(p.valore).toFixed(1)}M</td>
+          <td>
+            <button
+              class="${p.starter ? "btn-green" : "btn-light"}"
+              style="border: 1px solid #cbd5e1; padding: 5px 10px; font-size: 0.78rem;"
+              ${inj > 0 ? "disabled" : ""}
+              onclick="toggleStarter('${escapeJs(p.nome)}')"
+            >
+              ${inj > 0 ? "Indisponibile" : (p.starter ? "★ Titolare" : "Panchina")}
+            </button>
+          </td>
+          <td>
+            <button class="btn-red" style="padding: 5px 10px; font-size: 0.78rem;" ${!c.market_open ? "disabled" : ""} onclick="transferPlayer('sell', '${escapeJs(p.nome)}')">
+              Cedi
+            </button>
+          </td>
+        `;
+        sqBody.appendChild(tr);
+      });
+
+      renderMarketTable();
+
+      // Marcatori
+      const scorersSection = document.getElementById("scorersSection");
+      const scorersBody = document.getElementById("scorersBody");
+      const entries = Object.entries(c.scorers_tally || {}).sort((a, b) => b[1] - a[1]);
+      if (entries.length > 0) {
+        scorersSection.style.display = "block";
+        scorersBody.innerHTML = "";
+        entries.slice(0, 10).forEach(([playerName, goals]) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><strong>${escapeHtml(playerName)}</strong></td><td>${goals} gol</td>`;
+          scorersBody.appendChild(tr);
+        });
+      } else {
+        scorersSection.style.display = "none";
+      }
+
+      // Albo d'oro
+      const histSection = document.getElementById("historySection");
+      const histBody = document.getElementById("historyBody");
+      if (c.history && c.history.length > 0) {
+        histSection.style.display = "block";
+        histBody.innerHTML = "";
+        c.history.forEach(h => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(h.season)}</strong></td>
+            <td>${h.position}° posto</td>
+            <td><strong>${h.points}</strong> pt</td>
+            <td>${escapeHtml(h.cup || "—")} · ${h.objective_met ? "Obiettivo OK" : "Obiettivo No"}</td>
+          `;
+          histBody.appendChild(tr);
+        });
+      } else {
+        histSection.style.display = "none";
+      }
+    }
+
+    function renderMarketTable() {
+      if (!appState) return;
+      const c = appState.careers.find(item => item.id === selectedCareerId);
+      if (!c) return;
+
+      const query = (document.getElementById("marketSearchInput").value || "").trim().toLowerCase();
+      const roleFilter = document.getElementById("marketRoleFilter").value;
+      const maxPrice = parseFloat(document.getElementById("marketMaxPrice").value || "999");
+
+      const mkBody = document.getElementById("marketBody");
+      mkBody.innerHTML = "";
+
+      const filtered = (appState.market_pool || []).filter(p => {
+        if (roleFilter !== "ALL" && p.ruolo !== roleFilter) return false;
+        if (Number(p.valore) > maxPrice) return false;
+        if (query) {
+          const hay = `${p.nome} ${p.club || ""}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        mkBody.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Nessun calciatore trovato con questi filtri.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const owned = c.squad.some(s => s.nome === p.nome);
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(p.nome)}</strong></td>
+          <td style="color: var(--muted); font-size: 0.82rem;">${escapeHtml(p.club || "")}</td>
+          <td><span class="ruolo-badge ${p.ruolo}">${p.ruolo}</span></td>
+          <td>${p.overall}</td>
+          <td>€${Number(p.valore).toFixed(1)}M</td>
+          <td>
+            ${owned
+              ? `<span class="pill pill-facile">In rosa</span>`
+              : `<button class="btn-green" style="padding: 5px 10px; font-size: 0.8rem;" ${!c.market_open ? "disabled" : ""} onclick="transferPlayer('buy', '${escapeJs(p.nome)}')">Compra</button>`
+            }
+          </td>
+        `;
+        mkBody.appendChild(tr);
+      });
+    }
+
+    async function toggleStarter(playerName) {
+      if (!selectedCareerId) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/starter`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ player_name: playerName }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore titolari", "err");
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function setFormation(formation) {
+      if (!selectedCareerId) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/formation`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ formation }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore cambio modulo", "err");
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function trainSquad() {
+      if (!selectedCareerId) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/train`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Impossibile avviare il ritiro", "err");
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function playMatch() {
+      if (!selectedCareerId) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/play`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore durante la simulazione", "err");
+      const m = data.last_match;
+      showAlert(`Giornata ${m.giornata}: ${m.home_team} ${m.home_goals} - ${m.away_goals} ${m.away_team}`);
+      await loadState();
+    }
+
+    async function simRestSeason() {
+      if (!selectedCareerId) return;
+      if (!confirm("Vuoi simulare tutte le partite rimanenti fino alla 38ª giornata?")) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/sim-rest`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore durante la simulazione", "err");
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function nextSeason() {
+      if (!selectedCareerId) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/next-season`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore passaggio stagione", "err");
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function transferPlayer(action, playerName) {
+      if (!selectedCareerId) return;
+      const res = await fetch(`/api/careers/${selectedCareerId}/transfer`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, player_name: playerName }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Operazione non riuscita", "err");
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function handleRegister() {
+      const username = document.getElementById("regUser").value;
+      const password = document.getElementById("regPass").value;
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore di registrazione", "err");
+      showAlert(`Benvenuto, ${data.user.username}! Account creato.`);
+      await loadState();
+    }
+
+    async function handleLogin() {
+      const username = document.getElementById("loginUser").value;
+      const password = document.getElementById("loginPass").value;
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore di accesso", "err");
+      showAlert(`Bentornato, ${data.user.username}!`);
+      await loadState();
+    }
+
+    async function handleLogout() {
+      await fetch("/api/auth/logout", { method: "POST" });
+      selectedCareerId = null;
+      showAlert("Disconnesso.");
+      await loadState();
+    }
+
+    async function handleCreateCareer() {
+      const career_name = document.getElementById("careerName").value;
+      const team_name = document.getElementById("teamSelect").value;
+      const difficulty = document.getElementById("difficultySelect").value;
+      const formation = document.getElementById("initFormationSelect").value;
+      const res = await fetch("/api/careers", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ career_name, team_name, difficulty, formation }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Impossibile creare la carriera", "err");
+      document.getElementById("careerName").value = "";
+      selectedCareerId = data.id;
+      showAlert(data.message);
+      await loadState();
+    }
+
+    async function deleteCareer(id) {
+      if (!confirm("Sei sicuro di voler eliminare definitivamente questa carriera?")) return;
+      const res = await fetch(`/api/careers/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (!res.ok) return showAlert(data.error || "Errore nell'eliminazione", "err");
+      if (selectedCareerId === id) selectedCareerId = null;
+      showAlert("Carriera eliminata.");
+      await loadState();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str).replaceAll("\", "\\").replaceAll("'", "\'");
+    }
+
+    loadState();
+  </script>
+</body>
+</html>

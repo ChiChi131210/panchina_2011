@@ -1,0 +1,1285 @@
+import hashlib
+import hmac
+import json
+import os
+import random
+import secrets
+import sqlite3
+from flask import Flask, jsonify, render_template, request, session
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("PANCHINA_SECRET", "panchina-2011-chiave-locale-cambia-in-prod")
+
+DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "panchina_2011.db")
+MAX_CAREERS_PER_USER = 5
+TOTAL_MATCHDAYS = 38
+
+FORMATIONS = {
+    "4-4-2": {"POR": 1, "DIF": 4, "CEN": 4, "ATT": 2, "desc": "Equilibrato, solido sulle fasce e compatto tra i reparti."},
+    "4-3-3": {"POR": 1, "DIF": 4, "CEN": 3, "ATT": 3, "desc": "Offensivo e verticale, esalta gli esterni e le punte."},
+    "3-5-2": {"POR": 1, "DIF": 3, "CEN": 5, "ATT": 2, "desc": "Padrone del centrocampo, ideale per costruire gioco e palleggio."},
+    "4-2-3-1": {"POR": 1, "DIF": 4, "CEN": 5, "ATT": 1, "desc": "Trequarti creativa dietro una punta centrale, ottimo controllo."},
+}
+
+STADIUMS = {
+    "Juventus": "Juventus Stadium",
+    "Milan": "San Siro",
+    "Inter": "San Siro",
+    "Napoli": "Stadio San Paolo",
+    "Udinese": "Stadio Friuli",
+    "Roma": "Stadio Olimpico",
+    "Lazio": "Stadio Olimpico",
+    "Fiorentina": "Stadio Artemio Franchi",
+    "Palermo": "Stadio Renzo Barbera",
+    "Genoa": "Stadio Luigi Ferraris",
+    "Parma": "Stadio Ennio Tardini",
+    "Bologna": "Stadio Renato Dall'Ara",
+    "Cagliari": "Stadio Sant'Elia",
+    "Chievo": "Stadio Marcantonio Bentegodi",
+    "Catania": "Stadio Angelo Massimino",
+    "Atalanta": "Stadio Atleti Azzurri d'Italia",
+    "Siena": "Stadio Artemio Franchi (Siena)",
+    "Lecce": "Stadio Via del Mare",
+    "Novara": "Stadio Silvio Piola",
+    "Cesena": "Stadio Dino Manuzzi",
+}
+
+TEAM_OBJECTIVES = {
+    "Juventus": {"target_pos": 2, "label": "Top 2 / Corsa Scudetto", "bonus": 10.0},
+    "Milan": {"target_pos": 2, "label": "Top 2 / Corsa Scudetto", "bonus": 10.0},
+    "Inter": {"target_pos": 3, "label": "Podio Champions (Top 3)", "bonus": 8.5},
+    "Napoli": {"target_pos": 4, "label": "Zona Europa (Top 4)", "bonus": 8.0},
+    "Roma": {"target_pos": 5, "label": "Qualificazione Europea (Top 5)", "bonus": 7.5},
+    "Lazio": {"target_pos": 6, "label": "Qualificazione Europea (Top 6)", "bonus": 7.0},
+    "Udinese": {"target_pos": 6, "label": "Qualificazione Europea (Top 6)", "bonus": 7.0},
+    "Fiorentina": {"target_pos": 8, "label": "Parte Sinistra (Top 8)", "bonus": 6.0},
+    "Palermo": {"target_pos": 10, "label": "Metà Classifica (Top 10)", "bonus": 5.5},
+    "Genoa": {"target_pos": 11, "label": "Salvezza Tranquilla (Top 11)", "bonus": 5.0},
+    "Parma": {"target_pos": 12, "label": "Salvezza Tranquilla (Top 12)", "bonus": 5.0},
+    "Bologna": {"target_pos": 14, "label": "Salvezza (Top 14)", "bonus": 4.5},
+    "Cagliari": {"target_pos": 14, "label": "Salvezza (Top 14)", "bonus": 4.5},
+    "Chievo": {"target_pos": 15, "label": "Salvezza (Top 15)", "bonus": 4.5},
+    "Catania": {"target_pos": 13, "label": "Salvezza (Top 13)", "bonus": 4.5},
+    "Atalanta": {"target_pos": 15, "label": "Salvezza (Top 15)", "bonus": 5.0},
+    "Siena": {"target_pos": 17, "label": "Permanenza in Serie A (Top 17)", "bonus": 4.5},
+    "Lecce": {"target_pos": 17, "label": "Permanenza in Serie A (Top 17)", "bonus": 4.5},
+    "Novara": {"target_pos": 17, "label": "Miracolo Salvezza (Top 17)", "bonus": 5.5},
+    "Cesena": {"target_pos": 17, "label": "Permanenza in Serie A (Top 17)", "bonus": 4.5},
+}
+
+SERIE_A_2011_12 = {
+    "Juventus": {
+        "citta": "Torino",
+        "budget_base": 45.0,
+        "rosa": [
+            {"nome": "Gianluigi Buffon", "ruolo": "POR", "valore": 14.0, "overall": 88},
+            {"nome": "Andrea Barzagli", "ruolo": "DIF", "valore": 9.0, "overall": 84},
+            {"nome": "Leonardo Bonucci", "ruolo": "DIF", "valore": 12.0, "overall": 82},
+            {"nome": "Giorgio Chiellini", "ruolo": "DIF", "valore": 22.0, "overall": 86},
+            {"nome": "Stephan Lichtsteiner", "ruolo": "DIF", "valore": 11.5, "overall": 82},
+            {"nome": "Andrea Pirlo", "ruolo": "CEN", "valore": 15.0, "overall": 87},
+            {"nome": "Claudio Marchisio", "ruolo": "CEN", "valore": 24.0, "overall": 85},
+            {"nome": "Arturo Vidal", "ruolo": "CEN", "valore": 22.0, "overall": 85},
+            {"nome": "Mirko Vucinic", "ruolo": "ATT", "valore": 18.0, "overall": 83},
+            {"nome": "Alessandro Matri", "ruolo": "ATT", "valore": 14.0, "overall": 81},
+            {"nome": "Alessandro Del Piero", "ruolo": "ATT", "valore": 4.5, "overall": 82},
+        ],
+    },
+    "Milan": {
+        "citta": "Milano",
+        "budget_base": 40.0,
+        "rosa": [
+            {"nome": "Christian Abbiati", "ruolo": "POR", "valore": 4.5, "overall": 81},
+            {"nome": "Thiago Silva", "ruolo": "DIF", "valore": 32.0, "overall": 89},
+            {"nome": "Alessandro Nesta", "ruolo": "DIF", "valore": 4.0, "overall": 82},
+            {"nome": "Ignazio Abate", "ruolo": "DIF", "valore": 11.0, "overall": 80},
+            {"nome": "Mark van Bommel", "ruolo": "CEN", "valore": 3.5, "overall": 80},
+            {"nome": "Kevin-Prince Boateng", "ruolo": "CEN", "valore": 19.0, "overall": 84},
+            {"nome": "Clarence Seedorf", "ruolo": "CEN", "valore": 3.5, "overall": 81},
+            {"nome": "Antonio Nocerino", "ruolo": "CEN", "valore": 9.5, "overall": 80},
+            {"nome": "Antonio Cassano", "ruolo": "ATT", "valore": 13.0, "overall": 83},
+            {"nome": "Robinho", "ruolo": "ATT", "valore": 17.0, "overall": 82},
+            {"nome": "Zlatan Ibrahimovic", "ruolo": "ATT", "valore": 38.0, "overall": 90},
+        ],
+    },
+    "Inter": {
+        "citta": "Milano",
+        "budget_base": 38.0,
+        "rosa": [
+            {"nome": "Julio Cesar", "ruolo": "POR", "valore": 14.0, "overall": 85},
+            {"nome": "Walter Samuel", "ruolo": "DIF", "valore": 8.0, "overall": 84},
+            {"nome": "Lucio", "ruolo": "DIF", "valore": 9.5, "overall": 84},
+            {"nome": "Maicon", "ruolo": "DIF", "valore": 16.0, "overall": 85},
+            {"nome": "Javier Zanetti", "ruolo": "DIF", "valore": 5.0, "overall": 83},
+            {"nome": "Esteban Cambiasso", "ruolo": "CEN", "valore": 14.0, "overall": 84},
+            {"nome": "Wesley Sneijder", "ruolo": "CEN", "valore": 34.0, "overall": 87},
+            {"nome": "Thiago Motta", "ruolo": "CEN", "valore": 13.0, "overall": 83},
+            {"nome": "Diego Forlan", "ruolo": "ATT", "valore": 11.0, "overall": 83},
+            {"nome": "Giampaolo Pazzini", "ruolo": "ATT", "valore": 15.0, "overall": 81},
+            {"nome": "Diego Milito", "ruolo": "ATT", "valore": 16.0, "overall": 85},
+        ],
+    },
+    "Napoli": {
+        "citta": "Napoli",
+        "budget_base": 32.0,
+        "rosa": [
+            {"nome": "Morgan De Sanctis", "ruolo": "POR", "valore": 6.5, "overall": 81},
+            {"nome": "Paolo Cannavaro", "ruolo": "DIF", "valore": 8.5, "overall": 80},
+            {"nome": "Hugo Campagnaro", "ruolo": "DIF", "valore": 8.0, "overall": 80},
+            {"nome": "Christian Maggio", "ruolo": "DIF", "valore": 12.0, "overall": 82},
+            {"nome": "Gokhan Inler", "ruolo": "CEN", "valore": 14.0, "overall": 82},
+            {"nome": "Walter Gargano", "ruolo": "CEN", "valore": 9.0, "overall": 79},
+            {"nome": "Marek Hamsik", "ruolo": "CEN", "valore": 28.0, "overall": 86},
+            {"nome": "Ezequiel Lavezzi", "ruolo": "ATT", "valore": 25.0, "overall": 85},
+            {"nome": "Edinson Cavani", "ruolo": "ATT", "valore": 34.0, "overall": 87},
+            {"nome": "Goran Pandev", "ruolo": "ATT", "valore": 9.0, "overall": 80},
+        ],
+    },
+    "Udinese": {
+        "citta": "Udine",
+        "budget_base": 20.0,
+        "rosa": [
+            {"nome": "Samir Handanovic", "ruolo": "POR", "valore": 14.0, "overall": 85},
+            {"nome": "Mehdi Benatia", "ruolo": "DIF", "valore": 12.0, "overall": 82},
+            {"nome": "Danilo", "ruolo": "DIF", "valore": 6.5, "overall": 78},
+            {"nome": "Mauricio Isla", "ruolo": "CEN", "valore": 13.0, "overall": 81},
+            {"nome": "Kwadwo Asamoah", "ruolo": "CEN", "valore": 14.0, "overall": 82},
+            {"nome": "Pablo Armero", "ruolo": "CEN", "valore": 10.5, "overall": 80},
+            {"nome": "Roberto Pereyra", "ruolo": "CEN", "valore": 5.5, "overall": 76},
+            {"nome": "Antonio Di Natale", "ruolo": "ATT", "valore": 12.0, "overall": 86},
+        ],
+    },
+    "Roma": {
+        "citta": "Roma",
+        "budget_base": 30.0,
+        "rosa": [
+            {"nome": "Maarten Stekelenburg", "ruolo": "POR", "valore": 8.0, "overall": 80},
+            {"nome": "Simon Kjaer", "ruolo": "DIF", "valore": 9.5, "overall": 79},
+            {"nome": "Juan", "ruolo": "DIF", "valore": 6.0, "overall": 80},
+            {"nome": "Daniele De Rossi", "ruolo": "CEN", "valore": 26.0, "overall": 86},
+            {"nome": "Miralem Pjanic", "ruolo": "CEN", "valore": 11.0, "overall": 81},
+            {"nome": "Erik Lamela", "ruolo": "CEN", "valore": 13.0, "overall": 79},
+            {"nome": "Francesco Totti", "ruolo": "ATT", "valore": 10.0, "overall": 85},
+            {"nome": "Pablo Daniel Osvaldo", "ruolo": "ATT", "valore": 13.0, "overall": 80},
+            {"nome": "Bojan Krkic", "ruolo": "ATT", "valore": 11.0, "overall": 79},
+        ],
+    },
+    "Lazio": {
+        "citta": "Roma",
+        "budget_base": 22.0,
+        "rosa": [
+            {"nome": "Federico Marchetti", "ruolo": "POR", "valore": 7.0, "overall": 80},
+            {"nome": "Andre Dias", "ruolo": "DIF", "valore": 7.5, "overall": 79},
+            {"nome": "Stefan Radu", "ruolo": "DIF", "valore": 8.0, "overall": 79},
+            {"nome": "Hernanes", "ruolo": "CEN", "valore": 18.0, "overall": 83},
+            {"nome": "Cristian Ledesma", "ruolo": "CEN", "valore": 8.5, "overall": 80},
+            {"nome": "Stefano Mauri", "ruolo": "CEN", "valore": 7.0, "overall": 79},
+            {"nome": "Djibril Cisse", "ruolo": "ATT", "valore": 6.5, "overall": 78},
+            {"nome": "Miroslav Klose", "ruolo": "ATT", "valore": 8.0, "overall": 83},
+        ],
+    },
+    "Fiorentina": {
+        "citta": "Firenze",
+        "budget_base": 18.0,
+        "rosa": [
+            {"nome": "Artur Boruc", "ruolo": "POR", "valore": 5.5, "overall": 79},
+            {"nome": "Alessandro Gamberini", "ruolo": "DIF", "valore": 6.0, "overall": 78},
+            {"nome": "Manuel Pasqual", "ruolo": "DIF", "valore": 5.5, "overall": 77},
+            {"nome": "Valon Behrami", "ruolo": "CEN", "valore": 8.0, "overall": 79},
+            {"nome": "Riccardo Montolivo", "ruolo": "CEN", "valore": 14.0, "overall": 82},
+            {"nome": "Juan Manuel Vargas", "ruolo": "CEN", "valore": 11.5, "overall": 80},
+            {"nome": "Stevan Jovetic", "ruolo": "ATT", "valore": 20.0, "overall": 83},
+            {"nome": "Alessio Cerci", "ruolo": "ATT", "valore": 9.5, "overall": 78},
+        ],
+    },
+    "Palermo": {
+        "citta": "Palermo",
+        "budget_base": 16.0,
+        "rosa": [
+            {"nome": "Emiliano Viviano", "ruolo": "POR", "valore": 9.0, "overall": 80},
+            {"nome": "Matias Silvestre", "ruolo": "DIF", "valore": 8.5, "overall": 79},
+            {"nome": "Federico Balzaretti", "ruolo": "DIF", "valore": 8.0, "overall": 80},
+            {"nome": "Josip Ilicic", "ruolo": "CEN", "valore": 11.0, "overall": 80},
+            {"nome": "Giulio Migliaccio", "ruolo": "CEN", "valore": 5.5, "overall": 77},
+            {"nome": "Fabrizio Miccoli", "ruolo": "ATT", "valore": 6.0, "overall": 82},
+            {"nome": "Abel Hernandez", "ruolo": "ATT", "valore": 11.5, "overall": 78},
+        ],
+    },
+    "Genoa": {
+        "citta": "Genova",
+        "budget_base": 15.0,
+        "rosa": [
+            {"nome": "Sebastien Frey", "ruolo": "POR", "valore": 6.0, "overall": 80},
+            {"nome": "Kakha Kaladze", "ruolo": "DIF", "valore": 2.0, "overall": 76},
+            {"nome": "Andreas Granqvist", "ruolo": "DIF", "valore": 6.5, "overall": 77},
+            {"nome": "Miguel Veloso", "ruolo": "CEN", "valore": 10.5, "overall": 80},
+            {"nome": "Juraj Kucka", "ruolo": "CEN", "valore": 8.5, "overall": 78},
+            {"nome": "Alberto Gilardino", "ruolo": "ATT", "valore": 10.0, "overall": 80},
+            {"nome": "Rodrigo Palacio", "ruolo": "ATT", "valore": 12.5, "overall": 82},
+        ],
+    },
+    "Parma": {
+        "citta": "Parma",
+        "budget_base": 12.0,
+        "rosa": [
+            {"nome": "Antonio Mirante", "ruolo": "POR", "valore": 5.5, "overall": 78},
+            {"nome": "Gabriel Paletta", "ruolo": "DIF", "valore": 5.0, "overall": 76},
+            {"nome": "Cristian Zaccardo", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Daniele Galloppa", "ruolo": "CEN", "valore": 5.0, "overall": 76},
+            {"nome": "Jonathan Biabiany", "ruolo": "ATT", "valore": 6.5, "overall": 76},
+            {"nome": "Sergio Floccari", "ruolo": "ATT", "valore": 5.5, "overall": 76},
+            {"nome": "Sebastian Giovinco", "ruolo": "ATT", "valore": 13.5, "overall": 82},
+        ],
+    },
+    "Bologna": {
+        "citta": "Bologna",
+        "budget_base": 10.0,
+        "rosa": [
+            {"nome": "Jean-Francois Gillet", "ruolo": "POR", "valore": 4.5, "overall": 78},
+            {"nome": "Daniele Portanova", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Gaston Ramirez", "ruolo": "CEN", "valore": 12.0, "overall": 79},
+            {"nome": "Alessandro Diamanti", "ruolo": "CEN", "valore": 6.5, "overall": 78},
+            {"nome": "Gaby Mudingayi", "ruolo": "CEN", "valore": 4.0, "overall": 76},
+            {"nome": "Marco Di Vaio", "ruolo": "ATT", "valore": 3.5, "overall": 79},
+        ],
+    },
+    "Cagliari": {
+        "citta": "Cagliari",
+        "budget_base": 10.0,
+        "rosa": [
+            {"nome": "Michael Agazzi", "ruolo": "POR", "valore": 4.5, "overall": 76},
+            {"nome": "Davide Astori", "ruolo": "DIF", "valore": 9.5, "overall": 78},
+            {"nome": "Radja Nainggolan", "ruolo": "CEN", "valore": 11.5, "overall": 80},
+            {"nome": "Daniele Conti", "ruolo": "CEN", "valore": 3.5, "overall": 76},
+            {"nome": "Andrea Cossu", "ruolo": "CEN", "valore": 5.0, "overall": 77},
+            {"nome": "Joaquin Larrivey", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+        ],
+    },
+    "Chievo": {
+        "citta": "Verona",
+        "budget_base": 9.0,
+        "rosa": [
+            {"nome": "Stefano Sorrentino", "ruolo": "POR", "valore": 5.0, "overall": 78},
+            {"nome": "Marco Andreolli", "ruolo": "DIF", "valore": 4.0, "overall": 75},
+            {"nome": "Bostjan Cesar", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Luca Rigoni", "ruolo": "CEN", "valore": 4.0, "overall": 75},
+            {"nome": "Michael Bradley", "ruolo": "CEN", "valore": 4.5, "overall": 76},
+            {"nome": "Alberto Paloschi", "ruolo": "ATT", "valore": 6.5, "overall": 76},
+            {"nome": "Sergio Pellissier", "ruolo": "ATT", "valore": 3.5, "overall": 77},
+        ],
+    },
+    "Catania": {
+        "citta": "Catania",
+        "budget_base": 10.0,
+        "rosa": [
+            {"nome": "Mariano Andujar", "ruolo": "POR", "valore": 5.0, "overall": 77},
+            {"nome": "Nicolas Spolli", "ruolo": "DIF", "valore": 4.0, "overall": 76},
+            {"nome": "Giovanni Marchese", "ruolo": "DIF", "valore": 3.5, "overall": 75},
+            {"nome": "Francesco Lodi", "ruolo": "CEN", "valore": 5.5, "overall": 77},
+            {"nome": "Sergio Almiron", "ruolo": "CEN", "valore": 4.0, "overall": 76},
+            {"nome": "Alejandro Gomez", "ruolo": "ATT", "valore": 7.5, "overall": 78},
+            {"nome": "Maxi Lopez", "ruolo": "ATT", "valore": 7.0, "overall": 77},
+        ],
+    },
+    "Atalanta": {
+        "citta": "Bergamo",
+        "budget_base": 9.5,
+        "rosa": [
+            {"nome": "Andrea Consigli", "ruolo": "POR", "valore": 6.0, "overall": 77},
+            {"nome": "Thomas Manfredini", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Federico Peluso", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Giacomo Bonaventura", "ruolo": "CEN", "valore": 6.5, "overall": 77},
+            {"nome": "Luca Cigarini", "ruolo": "CEN", "valore": 6.0, "overall": 77},
+            {"nome": "Maximiliano Moralez", "ruolo": "CEN", "valore": 7.0, "overall": 77},
+            {"nome": "German Denis", "ruolo": "ATT", "valore": 6.5, "overall": 78},
+        ],
+    },
+    "Siena": {
+        "citta": "Siena",
+        "budget_base": 8.0,
+        "rosa": [
+            {"nome": "Gianluca Pegolo", "ruolo": "POR", "valore": 3.0, "overall": 75},
+            {"nome": "Claudio Terzi", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Gaetano D'Agostino", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Franco Brienza", "ruolo": "CEN", "valore": 3.0, "overall": 75},
+            {"nome": "Emanuele Calaio", "ruolo": "ATT", "valore": 4.0, "overall": 75},
+            {"nome": "Mattia Destro", "ruolo": "ATT", "valore": 6.0, "overall": 76},
+        ],
+    },
+    "Lecce": {
+        "citta": "Lecce",
+        "budget_base": 7.0,
+        "rosa": [
+            {"nome": "Massimiliano Benassi", "ruolo": "POR", "valore": 2.5, "overall": 74},
+            {"nome": "Nenad Tomovic", "ruolo": "DIF", "valore": 3.5, "overall": 74},
+            {"nome": "Juan Cuadrado", "ruolo": "CEN", "valore": 7.5, "overall": 77},
+            {"nome": "Guillermo Giacomazzi", "ruolo": "CEN", "valore": 2.0, "overall": 74},
+            {"nome": "Luis Muriel", "ruolo": "ATT", "valore": 8.5, "overall": 77},
+            {"nome": "David Di Michele", "ruolo": "ATT", "valore": 3.0, "overall": 75},
+        ],
+    },
+    "Novara": {
+        "citta": "Novara",
+        "budget_base": 6.5,
+        "rosa": [
+            {"nome": "Samir Ujkani", "ruolo": "POR", "valore": 2.5, "overall": 73},
+            {"nome": "Santiago Garcia", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Filippo Porcari", "ruolo": "CEN", "valore": 2.0, "overall": 72},
+            {"nome": "Marco Rigoni", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Takayuki Morimoto", "ruolo": "ATT", "valore": 3.0, "overall": 73},
+        ],
+    },
+    "Cesena": {
+        "citta": "Cesena",
+        "budget_base": 6.5,
+        "rosa": [
+            {"nome": "Francesco Antonioli", "ruolo": "POR", "valore": 1.5, "overall": 73},
+            {"nome": "Steve von Bergen", "ruolo": "DIF", "valore": 3.5, "overall": 74},
+            {"nome": "Marco Parolo", "ruolo": "CEN", "valore": 5.5, "overall": 76},
+            {"nome": "Antonio Candreva", "ruolo": "CEN", "valore": 6.5, "overall": 77},
+            {"nome": "Adrian Mutu", "ruolo": "ATT", "valore": 4.5, "overall": 77},
+            {"nome": "Vincenzo Iaquinta", "ruolo": "ATT", "valore": 4.0, "overall": 76},
+        ],
+    },
+}
+
+EXTRA_MARKET_PLAYERS = [
+    {"nome": "David Pizarro", "ruolo": "CEN", "valore": 7.5, "overall": 80, "club": "Svincolato / Estero"},
+    {"nome": "Fernando Gago", "ruolo": "CEN", "valore": 8.0, "overall": 79, "club": "Svincolato / Estero"},
+    {"nome": "Fredy Guarin", "ruolo": "CEN", "valore": 11.0, "overall": 81, "club": "Porto / Mercato"},
+    {"nome": "Martin Caceres", "ruolo": "DIF", "valore": 7.5, "overall": 79, "club": "Siviglia / Mercato"},
+    {"nome": "Andrea Ranocchia", "ruolo": "DIF", "valore": 10.5, "overall": 79, "club": "Mercato Serie A"},
+    {"nome": "Marco Borriello", "ruolo": "ATT", "valore": 7.0, "overall": 78, "club": "Mercato Serie A"},
+    {"nome": "Simone Pepe", "ruolo": "CEN", "valore": 8.5, "overall": 79, "club": "Mercato Serie A"},
+    {"nome": "Emanuele Giaccherini", "ruolo": "CEN", "valore": 6.5, "overall": 77, "club": "Mercato Serie A"},
+    {"nome": "Matteo Darmian", "ruolo": "DIF", "valore": 4.5, "overall": 76, "club": "Torino / Mercato"},
+    {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 6.0, "overall": 76, "club": "Pescara / Mercato"},
+    {"nome": "Lorenzo Insigne", "ruolo": "ATT", "valore": 7.5, "overall": 77, "club": "Pescara / Mercato"},
+    {"nome": "Marco Verratti", "ruolo": "CEN", "valore": 8.0, "overall": 77, "club": "Pescara / Mercato"},
+]
+
+
+def build_full_market_catalog() -> list:
+    catalog = []
+    seen = set()
+    for team_name, info in SERIE_A_2011_12.items():
+        for p in info["rosa"]:
+            if p["nome"] not in seen:
+                seen.add(p["nome"])
+                item = dict(p)
+                item["club"] = team_name
+                catalog.append(item)
+    for p in EXTRA_MARKET_PLAYERS:
+        if p["nome"] not in seen:
+            seen.add(p["nome"])
+            catalog.append(dict(p))
+    catalog.sort(key=lambda x: (-x["overall"], -x["valore"], x["nome"]))
+    return catalog
+
+
+FULL_MARKET_CATALOG = build_full_market_catalog()
+
+DIFFICULTY_MULTIPLIERS = {
+    "facile": {"budget_factor": 1.35, "ai_bonus": -2.5, "label": "Facile"},
+    "medio": {"budget_factor": 1.0, "ai_bonus": 0.0, "label": "Medio"},
+    "difficile": {"budget_factor": 0.72, "ai_bonus": 2.5, "label": "Difficile"},
+}
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+        """
+    )
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS careers (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            career_name TEXT NOT NULL,
+            team_name TEXT NOT NULL,
+            difficulty TEXT NOT NULL,
+            season_label TEXT NOT NULL,
+            finestra_mercato TEXT NOT NULL,
+            budget_mln REAL NOT NULL,
+            points INTEGER DEFAULT 0,
+            played INTEGER DEFAULT 0,
+            won INTEGER DEFAULT 0,
+            drawn INTEGER DEFAULT 0,
+            lost INTEGER DEFAULT 0,
+            goals_for INTEGER DEFAULT 0,
+            goals_against INTEGER DEFAULT 0,
+            squad_json TEXT NOT NULL,
+            standings_json TEXT,
+            last_match_json TEXT,
+            formation TEXT DEFAULT '4-4-2',
+            morale TEXT DEFAULT 'Carico',
+            calendar_json TEXT,
+            history_json TEXT,
+            scorers_json TEXT,
+            form_json TEXT,
+            cup_status TEXT DEFAULT 'In corsa',
+            last_train_matchday INTEGER DEFAULT -5,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+        """
+    )
+    cols = [r["name"] for r in cur.execute("PRAGMA table_info(careers)").fetchall()]
+    for col_name, col_def in [
+        ("standings_json", "TEXT"),
+        ("last_match_json", "TEXT"),
+        ("formation", "TEXT DEFAULT '4-4-2'"),
+        ("morale", "TEXT DEFAULT 'Carico'"),
+        ("calendar_json", "TEXT"),
+        ("history_json", "TEXT"),
+        ("scorers_json", "TEXT"),
+        ("form_json", "TEXT"),
+        ("cup_status", "TEXT DEFAULT 'In corsa'"),
+        ("last_train_matchday", "INTEGER DEFAULT -5"),
+    ]:
+        if col_name not in cols:
+            cur.execute(f"ALTER TABLE careers ADD COLUMN {col_name} {col_def}")
+    conn.commit()
+    conn.close()
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000).hex()
+    return f"{salt}${digest}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    try:
+        salt, digest = stored_hash.split("$", 1)
+        check = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120_000).hex()
+        return hmac.compare_digest(digest, check)
+    except ValueError:
+        return False
+
+
+def current_user():
+    uid = session.get("user_id")
+    if not uid:
+        return None
+    conn = get_db()
+    user = conn.execute("SELECT id, username FROM users WHERE id = ?", (uid,)).fetchone()
+    conn.close()
+    return dict(user) if user else None
+
+
+def build_calendar(user_team: str) -> list:
+    opponents = [t for t in SERIE_A_2011_12 if t != user_team]
+    cal = []
+    for g in range(1, TOTAL_MATCHDAYS + 1):
+        opp = opponents[(g - 1) % len(opponents)]
+        is_home = (g % 2 == 1)
+        cal.append({
+            "giornata": g,
+            "opponent": opp,
+            "is_home": is_home,
+            "stadium": STADIUMS[user_team] if is_home else STADIUMS[opp],
+            "result": None,
+        })
+    return cal
+
+
+def formation_fit_bonus(squad: list, formation_name: str) -> float:
+    req = FORMATIONS.get(formation_name, FORMATIONS["4-4-2"])
+    counts = {"POR": 0, "DIF": 0, "CEN": 0, "ATT": 0}
+    for p in squad:
+        r = p.get("ruolo")
+        if r in counts:
+            counts[r] += 1
+    penalty = 0.0
+    for role in ("POR", "DIF", "CEN", "ATT"):
+        if counts[role] < req[role]:
+            penalty += (req[role] - counts[role]) * 1.1
+    return round(1.2 - penalty, 2)
+
+
+def team_strength(team_name: str, player_squad: list, is_user_team: bool, difficulty: str, formation: str = "4-4-2") -> float:
+    if is_user_team and player_squad:
+        starters = [p for p in player_squad if p.get("starter")]
+        lineup = starters[:11] if len(starters) >= 7 else sorted(player_squad, key=lambda x: x["overall"], reverse=True)[:11]
+        avg_ovr = sum(p["overall"] for p in lineup) / len(lineup)
+        bonus = DIFFICULTY_MULTIPLIERS.get(difficulty, DIFFICULTY_MULTIPLIERS["medio"])["ai_bonus"]
+        fit = formation_fit_bonus(lineup, formation)
+        return avg_ovr - bonus + fit
+    base_squad = SERIE_A_2011_12[team_name]["rosa"]
+    return sum(p["overall"] for p in base_squad) / len(base_squad)
+
+
+def initial_standings() -> list:
+    return [
+        {"team": team, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
+        for team in SERIE_A_2011_12
+    ]
+
+
+def sort_standings(rows: list) -> list:
+    return sorted(
+        rows,
+        key=lambda r: (r["points"], r["gf"] - r["ga"], r["gf"], r["team"]),
+        reverse=True,
+    )
+
+
+def season_display_label(season_num: int) -> str:
+    start_year = 2011 + (season_num - 1)
+    end_year_short = str((start_year + 1) % 100).zfill(2)
+    return f"{start_year}/{end_year_short}"
+
+
+def parse_season_num(season_label: str) -> int:
+    try:
+        start_year = int(str(season_label).split("/")[0])
+        return max(1, start_year - 2011 + 1)
+    except Exception:
+        return 1
+
+
+def hydrate_career(row) -> dict:
+    item = dict(row)
+    squad = json.loads(item.pop("squad_json"))
+    if squad and not any(p.get("starter") for p in squad):
+        top_names = {p["nome"] for p in sorted(squad, key=lambda x: x["overall"], reverse=True)[:11]}
+        for p in squad:
+            p["starter"] = p["nome"] in top_names
+    item["squad"] = squad
+
+    standings = json.loads(item["standings_json"]) if item.get("standings_json") else initial_standings()
+    item["standings"] = sort_standings(standings)
+    item.pop("standings_json", None)
+    item["last_match"] = json.loads(item["last_match_json"]) if item.get("last_match_json") else None
+    item.pop("last_match_json", None)
+    item["calendar"] = json.loads(item["calendar_json"]) if item.get("calendar_json") else build_calendar(item["team_name"])
+    item.pop("calendar_json", None)
+    item["history"] = json.loads(item["history_json"]) if item.get("history_json") else []
+    item.pop("history_json", None)
+    item["scorers_tally"] = json.loads(item["scorers_json"]) if item.get("scorers_json") else {}
+    item.pop("scorers_json", None)
+    item["recent_form"] = json.loads(item["form_json"]) if item.get("form_json") else []
+    item.pop("form_json", None)
+    item["cup_status"] = item.get("cup_status") or "In corsa"
+    item["formation"] = item.get("formation") or "4-4-2"
+    item["morale"] = item.get("morale") or "Carico"
+    item["stadium"] = STADIUMS.get(item["team_name"], "Stadio di Casa")
+    item["objective"] = TEAM_OBJECTIVES.get(item["team_name"], {"target_pos": 10, "label": "Metà Classifica", "bonus": 5.0})
+    item["last_train_matchday"] = item.get("last_train_matchday") if item.get("last_train_matchday") is not None else -5
+    item["can_train"] = (item["played"] - item["last_train_matchday"]) >= 5 and item["budget_mln"] >= 1.5
+    return item
+
+
+def simulate_goal_scorers(team_name: str, goals: int, player_squad: list, is_user_team: bool) -> list:
+    if goals <= 0:
+        return []
+    if is_user_team and player_squad:
+        starters = [p for p in player_squad if p.get("starter")]
+        pool = starters if starters else player_squad
+    else:
+        pool = SERIE_A_2011_12[team_name]["rosa"]
+    att_or_cen = [p for p in pool if p["ruolo"] in ("ATT", "CEN")] or pool
+    scorers = []
+    for _ in range(goals):
+        p = random.choice(att_or_cen)
+        minute = random.randint(2, 90)
+        scorers.append({"nome": p["nome"], "minuto": minute})
+    scorers.sort(key=lambda x: x["minuto"])
+    return scorers
+
+
+def step_single_matchday(career: dict):
+    next_giornata = career["played"] + 1
+    user_team = career["team_name"]
+    squad = career["squad"]
+    diff = career["difficulty"]
+    formation = career["formation"]
+
+    cal = career["calendar"]
+    fixture = cal[next_giornata - 1]
+    opponent = fixture["opponent"]
+    is_home = fixture["is_home"]
+    home_team = user_team if is_home else opponent
+    away_team = opponent if is_home else user_team
+
+    s_home = team_strength(home_team, squad, home_team == user_team, diff, formation) + 1.6
+    s_away = team_strength(away_team, squad, away_team == user_team, diff, formation)
+
+    diff_score = (s_home - s_away) / 8.0
+    home_goals = max(0, int(round(random.gauss(1.35 + diff_score * 0.65, 1.05))))
+    away_goals = max(0, int(round(random.gauss(1.15 - diff_score * 0.65, 1.0))))
+
+    standings_map = {r["team"]: r for r in career["standings"]}
+
+    def apply_result(t_name, gf, ga):
+        st = standings_map[t_name]
+        st["played"] += 1
+        st["gf"] += gf
+        st["ga"] += ga
+        if gf > ga:
+            st["won"] += 1
+            st["points"] += 3
+        elif gf == ga:
+            st["drawn"] += 1
+            st["points"] += 1
+        else:
+            st["lost"] += 1
+
+    apply_result(home_team, home_goals, away_goals)
+    apply_result(away_team, away_goals, home_goals)
+
+    all_teams = list(SERIE_A_2011_12.keys())
+    other_teams = [t for t in all_teams if t not in (home_team, away_team)]
+    random.shuffle(other_teams)
+    for i in range(0, len(other_teams) - 1, 2):
+        t1, t2 = other_teams[i], other_teams[i + 1]
+        st1 = team_strength(t1, squad, False, diff, formation) + 1.2
+        st2 = team_strength(t2, squad, False, diff, formation)
+        d_s = (st1 - st2) / 8.0
+        g1 = max(0, int(round(random.gauss(1.3 + d_s * 0.6, 1.0))))
+        g2 = max(0, int(round(random.gauss(1.15 - d_s * 0.6, 1.0))))
+        apply_result(t1, g1, g2)
+        apply_result(t2, g2, g1)
+
+    user_goals = home_goals if is_home else away_goals
+    opp_goals = away_goals if is_home else home_goals
+    if user_goals > opp_goals:
+        outcome = "V"
+        morale = "Entusiasta"
+        budget_gain = 0.9
+    elif user_goals == opp_goals:
+        outcome = "P"
+        morale = "Concentrato"
+        budget_gain = 0.4
+    else:
+        outcome = "S"
+        morale = "Sotto pressione"
+        budget_gain = 0.2
+
+    fixture["result"] = f"{outcome} {user_goals}-{opp_goals}"
+
+    recent_form = list(career.get("recent_form") or [])
+    recent_form.append(outcome)
+    career["recent_form"] = recent_form[-5:]
+
+    # Mini evento Coppa Italia alla 20ª giornata se ancora in corsa
+    cup_note = None
+    if next_giornata == 20 and career.get("cup_status") == "In corsa":
+        if random.random() < 0.62:
+            career["cup_status"] = "Campione Coppa Italia 🏆"
+            budget_gain = round(budget_gain + 4.5, 1)
+            cup_note = "Hai trionfato in Coppa Italia (+€4.5M)!"
+        else:
+            career["cup_status"] = "Eliminato in Semifinale"
+            cup_note = "Cammino in Coppa Italia fermato in semifinale."
+
+    user_st = standings_map[user_team]
+    finestra = career["finestra_mercato"]
+    if user_st["played"] == 19:
+        finestra = "Mercato Invernale"
+    elif user_st["played"] == 22:
+        finestra = "Chiuso (Corso Stagione)"
+    elif user_st["played"] == 1:
+        finestra = "Chiuso (Inizio Campionato)"
+
+    scorers_home = simulate_goal_scorers(home_team, home_goals, squad, home_team == user_team)
+    scorers_away = simulate_goal_scorers(away_team, away_goals, squad, away_team == user_team)
+
+    user_scorers = scorers_home if is_home else scorers_away
+    tally = career["scorers_tally"]
+    for sc in user_scorers:
+        tally[sc["nome"]] = tally.get(sc["nome"], 0) + 1
+
+    last_match = {
+        "giornata": next_giornata,
+        "season": career["season_label"],
+        "home_team": home_team,
+        "away_team": away_team,
+        "home_goals": home_goals,
+        "away_goals": away_goals,
+        "stadium": fixture["stadium"],
+        "scorers_home": scorers_home,
+        "scorers_away": scorers_away,
+        "cup_note": cup_note,
+    }
+
+    career["played"] = user_st["played"]
+    career["won"] = user_st["won"]
+    career["drawn"] = user_st["drawn"]
+    career["lost"] = user_st["lost"]
+    career["goals_for"] = user_st["gf"]
+    career["goals_against"] = user_st["ga"]
+    career["points"] = user_st["points"]
+    career["budget_mln"] = round(career["budget_mln"] + budget_gain, 1)
+    career["finestra_mercato"] = finestra
+    career["morale"] = morale
+    career["standings"] = sort_standings(list(standings_map.values()))
+    career["last_match"] = last_match
+    career["calendar"] = cal
+    career["scorers_tally"] = tally
+    return last_match
+
+
+def save_career_progress(conn, user_id: int, career_id: int, career: dict):
+    conn.execute(
+        """
+        UPDATE careers
+        SET played = ?, won = ?, drawn = ?, lost = ?,
+            goals_for = ?, goals_against = ?, points = ?,
+            budget_mln = ?, finestra_mercato = ?, morale = ?, cup_status = ?,
+            standings_json = ?, last_match_json = ?, calendar_json = ?,
+            scorers_json = ?, form_json = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND user_id = ?
+        """,
+        (
+            career["played"],
+            career["won"],
+            career["drawn"],
+            career["lost"],
+            career["goals_for"],
+            career["goals_against"],
+            career["points"],
+            career["budget_mln"],
+            career["finestra_mercato"],
+            career["morale"],
+            career.get("cup_status") or "In corsa",
+            json.dumps(career["standings"], ensure_ascii=False),
+            json.dumps(career["last_match"], ensure_ascii=False) if career["last_match"] else None,
+            json.dumps(career["calendar"], ensure_ascii=False),
+            json.dumps(career["scorers_tally"], ensure_ascii=False),
+            json.dumps(career.get("recent_form") or [], ensure_ascii=False),
+            career_id,
+            user_id,
+        ),
+    )
+
+
+@app.route("/")
+def index():
+    return render_template("index.html", max_careers=MAX_CAREERS_PER_USER)
+
+
+@app.route("/api/auth/register", methods=["POST"])
+def register():
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+
+    if len(username) < 3 or len(username) > 24:
+        return jsonify({"error": "Il nome utente deve avere tra 3 e 24 caratteri."}), 400
+    if len(password) < 4:
+        return jsonify({"error": "La password deve avere almeno 4 caratteri."}), 400
+
+    conn = get_db()
+    exists = conn.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
+    if exists:
+        conn.close()
+        return jsonify({"error": "Nome utente già in uso. Scegline un altro."}), 409
+
+    cur = conn.cursor()
+    cur.execute(
+        "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+        (username, hash_password(password)),
+    )
+    user_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+
+    session["user_id"] = user_id
+    return jsonify({"user": {"id": user_id, "username": username}}), 201
+
+
+@app.route("/api/auth/login", methods=["POST"])
+def login():
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
+    conn.close()
+
+    if not user or not verify_password(password, user["password_hash"]):
+        return jsonify({"error": "Credenziali non valide."}), 401
+
+    session["user_id"] = user["id"]
+    return jsonify({"user": {"id": user["id"], "username": user["username"]}})
+
+
+@app.route("/api/auth/logout", methods=["POST"])
+def logout():
+    session.pop("user_id", None)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/state", methods=["GET"])
+def state():
+    user = current_user()
+    teams_meta = [
+        {
+            "name": team,
+            "citta": info["citta"],
+            "budget_base": info["budget_base"],
+            "num_giocatori": len(info["rosa"]),
+            "stadium": STADIUMS.get(team, "Stadio di Casa"),
+        }
+        for team, info in SERIE_A_2011_12.items()
+    ]
+
+    if not user:
+        return jsonify({
+            "logged_in": False,
+            "teams": teams_meta,
+            "difficulties": DIFFICULTY_MULTIPLIERS,
+            "formations": FORMATIONS,
+            "max_careers": MAX_CAREERS_PER_USER,
+            "careers": [],
+            "market_pool": FULL_MARKET_CATALOG,
+        })
+
+    conn = get_db()
+    rows = conn.execute(
+        """
+        SELECT id, career_name, team_name, difficulty, season_label, finestra_mercato,
+               budget_mln, points, played, won, drawn, lost, goals_for, goals_against,
+               squad_json, standings_json, last_match_json, formation, morale,
+               calendar_json, history_json, scorers_json, form_json, cup_status,
+               last_train_matchday, updated_at
+        FROM careers
+        WHERE user_id = ?
+        ORDER BY updated_at DESC, id DESC
+        """,
+        (user["id"],),
+    ).fetchall()
+    conn.close()
+
+    careers = [hydrate_career(r) for r in rows]
+
+    return jsonify({
+        "logged_in": True,
+        "user": user,
+        "teams": teams_meta,
+        "difficulties": DIFFICULTY_MULTIPLIERS,
+        "formations": FORMATIONS,
+        "max_careers": MAX_CAREERS_PER_USER,
+        "careers": careers,
+        "market_pool": FULL_MARKET_CATALOG,
+    })
+
+
+@app.route("/api/careers", methods=["POST"])
+def create_career():
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    data = request.get_json(silent=True) or {}
+    career_name = (data.get("career_name") or "").strip()
+    team_name = (data.get("team_name") or "").strip()
+    difficulty = (data.get("difficulty") or "medio").strip().lower()
+    formation = (data.get("formation") or "4-4-2").strip()
+
+    if not career_name or len(career_name) > 40:
+        return jsonify({"error": "Inserisci un nome carriera (massimo 40 caratteri)."}), 400
+    if team_name not in SERIE_A_2011_12:
+        return jsonify({"error": "Squadra di Serie A 2011/12 non valida."}), 400
+    if difficulty not in DIFFICULTY_MULTIPLIERS:
+        return jsonify({"error": "Difficoltà non valida."}), 400
+    if formation not in FORMATIONS:
+        formation = "4-4-2"
+
+    conn = get_db()
+    count = conn.execute("SELECT COUNT(*) AS cnt FROM careers WHERE user_id = ?", (user["id"],)).fetchone()["cnt"]
+    if count >= MAX_CAREERS_PER_USER:
+        conn.close()
+        return jsonify({"error": f"Hai raggiunto il limite massimo di {MAX_CAREERS_PER_USER} carriere per account."}), 400
+
+    team_data = SERIE_A_2011_12[team_name]
+    budget = round(team_data["budget_base"] * DIFFICULTY_MULTIPLIERS[difficulty]["budget_factor"], 1)
+    rosa = [dict(p) for p in team_data["rosa"]]
+    top_names = {p["nome"] for p in sorted(rosa, key=lambda x: x["overall"], reverse=True)[:11]}
+    for p in rosa:
+        p["starter"] = p["nome"] in top_names
+
+    cur = conn.cursor()
+    cur.execute(
+        """
+        INSERT INTO careers (
+            user_id, career_name, team_name, difficulty, season_label,
+            finestra_mercato, budget_mln, squad_json, standings_json,
+            formation, morale, calendar_json, history_json, scorers_json,
+            form_json, cup_status, last_train_matchday
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            user["id"],
+            career_name,
+            team_name,
+            difficulty,
+            "2011/12",
+            "Mercato Estivo",
+            budget,
+            json.dumps(rosa, ensure_ascii=False),
+            json.dumps(initial_standings(), ensure_ascii=False),
+            formation,
+            "Carico",
+            json.dumps(build_calendar(team_name), ensure_ascii=False),
+            json.dumps([], ensure_ascii=False),
+            json.dumps({}, ensure_ascii=False),
+            json.dumps([], ensure_ascii=False),
+            "In corsa",
+            -5,
+        ),
+    )
+    career_id = cur.lastrowid
+    conn.commit()
+    conn.close()
+
+    return jsonify({"id": career_id, "message": "Carriera creata con successo!"}), 201
+
+
+@app.route("/api/careers/<int:career_id>/formation", methods=["POST"])
+def update_formation(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    data = request.get_json(silent=True) or {}
+    formation = (data.get("formation") or "").strip()
+    if formation not in FORMATIONS:
+        return jsonify({"error": "Modulo non valido. Scegli tra 4-4-2, 4-3-3, 3-5-2 o 4-2-3-1."}), 400
+
+    conn = get_db()
+    row = conn.execute("SELECT id FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    conn.execute(
+        "UPDATE careers SET formation = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?",
+        (formation, career_id, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": f"Formazione impostata su {formation}!"})
+
+
+@app.route("/api/careers/<int:career_id>/starter", methods=["POST"])
+def toggle_starter(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    data = request.get_json(silent=True) or {}
+    player_name = (data.get("player_name") or "").strip()
+
+    conn = get_db()
+    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    squad = career["squad"]
+    target = next((p for p in squad if p["nome"] == player_name), None)
+    if not target:
+        conn.close()
+        return jsonify({"error": "Calciatore non trovato nella rosa."}), 404
+
+    current_starters = sum(1 for p in squad if p.get("starter"))
+    if target.get("starter"):
+        target["starter"] = False
+    else:
+        if current_starters >= 11:
+            conn.close()
+            return jsonify({"error": "Hai già 11 titolari! Togli un titolare prima di inserirne un altro."}), 400
+        target["starter"] = True
+
+    conn.execute(
+        "UPDATE careers SET squad_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?",
+        (json.dumps(squad, ensure_ascii=False), career_id, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": f"Aggiornato stato titolare di {target['nome']}."})
+
+
+@app.route("/api/careers/<int:career_id>/train", methods=["POST"])
+def train_squad(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    conn = get_db()
+    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    if (career["played"] - career["last_train_matchday"]) < 5:
+        conn.close()
+        wait = 5 - (career["played"] - career["last_train_matchday"])
+        return jsonify({"error": f"Ritiro intensivo disponibile tra {wait} giornate."}), 400
+    if career["budget_mln"] < 1.5:
+        conn.close()
+        return jsonify({"error": "Servono €1.5M per organizzare il ritiro intensivo."}), 400
+
+    squad = career["squad"]
+    eligibles = [p for p in squad if p["overall"] < 93]
+    if not eligibles:
+        conn.close()
+        return jsonify({"error": "Tutti i giocatori sono già al massimo livello!"}), 400
+
+    chosen = random.choice(eligibles)
+    chosen["overall"] += 1
+    chosen["valore"] = round(float(chosen["valore"]) + 1.0, 1)
+    new_budget = round(career["budget_mln"] - 1.5, 1)
+
+    conn.execute(
+        """
+        UPDATE careers
+        SET budget_mln = ?, squad_json = ?, last_train_matchday = ?,
+            morale = 'Carico', updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND user_id = ?
+        """,
+        (new_budget, json.dumps(squad, ensure_ascii=False), career["played"], career_id, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": f"Ritiro completato! {chosen['nome']} sale a {chosen['overall']} OVR!"})
+
+
+@app.route("/api/careers/<int:career_id>/play", methods=["POST"])
+def play_matchday(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    conn = get_db()
+    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    if career["played"] >= TOTAL_MATCHDAYS:
+        conn.close()
+        return jsonify({"error": "Stagione completata (38/38 giornate)! Avvia la nuova stagione."}), 400
+
+    last_match = step_single_matchday(career)
+    save_career_progress(conn, user["id"], career_id, career)
+    conn.commit()
+    conn.close()
+
+    return jsonify({"last_match": last_match})
+
+
+@app.route("/api/careers/<int:career_id>/sim-rest", methods=["POST"])
+def simulate_rest_of_season(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    conn = get_db()
+    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    if career["played"] >= TOTAL_MATCHDAYS:
+        conn.close()
+        return jsonify({"error": "La stagione è già completa."}), 400
+
+    while career["played"] < TOTAL_MATCHDAYS:
+        step_single_matchday(career)
+
+    save_career_progress(conn, user["id"], career_id, career)
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": f"Stagione {career['season_label']} completata! Totale punti: {career['points']}."})
+
+
+@app.route("/api/careers/<int:career_id>/next-season", methods=["POST"])
+def next_season(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    conn = get_db()
+    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    sorted_st = career["standings"]
+    pos = next((idx + 1 for idx, r in enumerate(sorted_st) if r["team"] == career["team_name"]), 10)
+    obj = career["objective"]
+    achieved = pos <= obj["target_pos"]
+    obj_bonus = obj["bonus"] if achieved else 0.0
+
+    history = career["history"]
+    history.append({
+        "season": career["season_label"],
+        "position": pos,
+        "points": career["points"],
+        "won": career["won"],
+        "drawn": career["drawn"],
+        "lost": career["lost"],
+        "objective_met": achieved,
+        "cup": career.get("cup_status") or "—",
+    })
+
+    next_num = parse_season_num(career["season_label"]) + 1
+    new_season_label = season_display_label(next_num)
+    bonus_budget = round(career["budget_mln"] + 12.0 + obj_bonus, 1)
+
+    conn.execute(
+        """
+        UPDATE careers
+        SET season_label = ?, finestra_mercato = 'Mercato Estivo',
+            budget_mln = ?, points = 0, played = 0, won = 0, drawn = 0, lost = 0,
+            goals_for = 0, goals_against = 0, standings_json = ?,
+            calendar_json = ?, history_json = ?, scorers_json = ?,
+            form_json = ?, cup_status = 'In corsa',
+            last_train_matchday = -5, morale = 'Carico',
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND user_id = ?
+        """,
+        (
+            new_season_label,
+            bonus_budget,
+            json.dumps(initial_standings(), ensure_ascii=False),
+            json.dumps(build_calendar(career["team_name"]), ensure_ascii=False),
+            json.dumps(history, ensure_ascii=False),
+            json.dumps({}, ensure_ascii=False),
+            json.dumps([], ensure_ascii=False),
+            career_id,
+            user["id"],
+        ),
+    )
+    conn.commit()
+    conn.close()
+
+    extra_msg = f" Obiettivo raggiunto (+€{obj_bonus:.1f}M)!" if achieved else ""
+    return jsonify({"message": f"Stagione {new_season_label} avviata!{extra_msg} Mercato Estivo aperto."})
+
+
+@app.route("/api/careers/<int:career_id>/transfer", methods=["POST"])
+def transfer_action(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    data = request.get_json(silent=True) or {}
+    action = data.get("action")
+    player_name = (data.get("player_name") or "").strip()
+
+    conn = get_db()
+    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    squad = career["squad"]
+    budget = float(career["budget_mln"])
+
+    if action == "buy":
+        candidate = next((p for p in FULL_MARKET_CATALOG if p["nome"] == player_name), None)
+        if not candidate:
+            conn.close()
+            return jsonify({"error": "Giocatore non trovato sul mercato."}), 404
+        if any(p["nome"] == candidate["nome"] for p in squad):
+            conn.close()
+            return jsonify({"error": "Questo calciatore è già nella tua rosa."}), 400
+        if budget < candidate["valore"]:
+            conn.close()
+            return jsonify({"error": f"Budget insufficiente (servono €{candidate['valore']:.1f}M)."}), 400
+
+        budget = round(budget - candidate["valore"], 1)
+        starters_cnt = sum(1 for p in squad if p.get("starter"))
+        squad.append({
+            "nome": candidate["nome"],
+            "ruolo": candidate["ruolo"],
+            "valore": candidate["valore"],
+            "overall": candidate["overall"],
+            "starter": starters_cnt < 11,
+        })
+        msg = f"Colpo di mercato! Acquistato {candidate['nome']} ({candidate['club']}) per €{candidate['valore']:.1f}M!"
+
+    elif action == "sell":
+        idx = next((i for i, p in enumerate(squad) if p["nome"] == player_name), None)
+        if idx is None:
+            conn.close()
+            return jsonify({"error": "Giocatore non presente nella tua rosa."}), 404
+        if len(squad) <= 5:
+            conn.close()
+            return jsonify({"error": "Devi mantenere almeno 5 giocatori in rosa."}), 400
+
+        sold = squad.pop(idx)
+        budget = round(budget + float(sold["valore"]), 1)
+        msg = f"Ceduto {sold['nome']} per €{float(sold['valore']):.1f}M!"
+
+    else:
+        conn.close()
+        return jsonify({"error": "Operazione di mercato non valida."}), 400
+
+    conn.execute(
+        """
+        UPDATE careers
+        SET budget_mln = ?, squad_json = ?, updated_at = CURRENT_TIMESTAMP
+        WHERE id = ? AND user_id = ?
+        """,
+        (budget, json.dumps(squad, ensure_ascii=False), career_id, user["id"]),
+    )
+    conn.commit()
+    conn.close()
+
+    return jsonify({"message": msg})
+
+
+@app.route("/api/careers/<int:career_id>", methods=["DELETE"])
+def delete_career(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("DELETE FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"]))
+    deleted = cur.rowcount
+    conn.commit()
+    conn.close()
+
+    if not deleted:
+        return jsonify({"error": "Carriera non trovata."}), 404
+    return jsonify({"ok": True})
+
+
+init_db()
+
+if __name__ == "__main__":
+    app.run(debug=True)
