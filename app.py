@@ -7,12 +7,59 @@ import secrets
 import sqlite3
 from flask import Flask, jsonify, render_template, request, session
 
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+except ImportError:
+    psycopg2 = None
+    RealDictCursor = None
+
 app = Flask(__name__)
 app.secret_key = os.environ.get("PANCHINA_SECRET", "panchina-2011-chiave-locale-cambia-in-prod")
 
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "panchina_2011.db")
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+USE_POSTGRES = bool(DATABASE_URL and psycopg2 is not None)
 MAX_CAREERS_PER_USER = 5
 TOTAL_MATCHDAYS = 38
+
+
+class DBWrapper:
+    def __init__(self, conn, is_pg: bool):
+        self.conn = conn
+        self.is_pg = is_pg
+
+    def _adapt_sql(self, sql: str) -> str:
+        if not self.is_pg:
+            return sql
+        return sql.replace("?", "%s")
+
+    def execute(self, sql: str, params=()):
+        adapted = self._adapt_sql(sql)
+        if self.is_pg:
+            cur = self.conn.cursor(cursor_factory=RealDictCursor)
+            cur.execute(adapted, params)
+            return cur
+        return self.conn.execute(adapted, params)
+
+    def commit(self):
+        self.conn.commit()
+
+    def close(self):
+        self.conn.close()
+
+
+def get_db() -> DBWrapper:
+    if USE_POSTGRES:
+        conn = psycopg2.connect(DATABASE_URL)
+        return DBWrapper(conn, True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return DBWrapper(conn, False)
+
 
 FORMATIONS = {
     "4-4-2": {"POR": 1, "DIF": 4, "CEN": 4, "ATT": 2, "desc": "Equilibrato, solido sulle fasce e compatto tra i reparti."},
@@ -386,76 +433,114 @@ DIFFICULTY_MULTIPLIERS = {
 }
 
 
-def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def init_db():
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT UNIQUE NOT NULL,
-            password_hash TEXT NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    db = get_db()
+    if db.is_pg:
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
         )
-        """
-    )
-    cur.execute(
-        """
-        CREATE TABLE IF NOT EXISTS careers (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            career_name TEXT NOT NULL,
-            team_name TEXT NOT NULL,
-            difficulty TEXT NOT NULL,
-            season_label TEXT NOT NULL,
-            finestra_mercato TEXT NOT NULL,
-            budget_mln REAL NOT NULL,
-            points INTEGER DEFAULT 0,
-            played INTEGER DEFAULT 0,
-            won INTEGER DEFAULT 0,
-            drawn INTEGER DEFAULT 0,
-            lost INTEGER DEFAULT 0,
-            goals_for INTEGER DEFAULT 0,
-            goals_against INTEGER DEFAULT 0,
-            squad_json TEXT NOT NULL,
-            standings_json TEXT,
-            last_match_json TEXT,
-            formation TEXT DEFAULT '4-4-2',
-            morale TEXT DEFAULT 'Carico',
-            calendar_json TEXT,
-            history_json TEXT,
-            scorers_json TEXT,
-            form_json TEXT,
-            cup_status TEXT DEFAULT 'In corsa',
-            last_train_matchday INTEGER DEFAULT -5,
-            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-            FOREIGN KEY (user_id) REFERENCES users (id)
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS careers (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+                career_name TEXT NOT NULL,
+                team_name TEXT NOT NULL,
+                difficulty TEXT NOT NULL,
+                season_label TEXT NOT NULL,
+                finestra_mercato TEXT NOT NULL,
+                budget_mln REAL NOT NULL,
+                points INTEGER DEFAULT 0,
+                played INTEGER DEFAULT 0,
+                won INTEGER DEFAULT 0,
+                drawn INTEGER DEFAULT 0,
+                lost INTEGER DEFAULT 0,
+                goals_for INTEGER DEFAULT 0,
+                goals_against INTEGER DEFAULT 0,
+                squad_json TEXT NOT NULL,
+                standings_json TEXT,
+                last_match_json TEXT,
+                formation TEXT DEFAULT '4-4-2',
+                morale TEXT DEFAULT 'Carico',
+                calendar_json TEXT,
+                history_json TEXT,
+                scorers_json TEXT,
+                form_json TEXT,
+                cup_status TEXT DEFAULT 'In corsa',
+                last_train_matchday INTEGER DEFAULT -5,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
         )
-        """
-    )
-    cols = [r["name"] for r in cur.execute("PRAGMA table_info(careers)").fetchall()]
-    for col_name, col_def in [
-        ("standings_json", "TEXT"),
-        ("last_match_json", "TEXT"),
-        ("formation", "TEXT DEFAULT '4-4-2'"),
-        ("morale", "TEXT DEFAULT 'Carico'"),
-        ("calendar_json", "TEXT"),
-        ("history_json", "TEXT"),
-        ("scorers_json", "TEXT"),
-        ("form_json", "TEXT"),
-        ("cup_status", "TEXT DEFAULT 'In corsa'"),
-        ("last_train_matchday", "INTEGER DEFAULT -5"),
-    ]:
-        if col_name not in cols:
-            cur.execute(f"ALTER TABLE careers ADD COLUMN {col_name} {col_def}")
-    conn.commit()
-    conn.close()
+    else:
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+        db.execute(
+            """
+            CREATE TABLE IF NOT EXISTS careers (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                career_name TEXT NOT NULL,
+                team_name TEXT NOT NULL,
+                difficulty TEXT NOT NULL,
+                season_label TEXT NOT NULL,
+                finestra_mercato TEXT NOT NULL,
+                budget_mln REAL NOT NULL,
+                points INTEGER DEFAULT 0,
+                played INTEGER DEFAULT 0,
+                won INTEGER DEFAULT 0,
+                drawn INTEGER DEFAULT 0,
+                lost INTEGER DEFAULT 0,
+                goals_for INTEGER DEFAULT 0,
+                goals_against INTEGER DEFAULT 0,
+                squad_json TEXT NOT NULL,
+                standings_json TEXT,
+                last_match_json TEXT,
+                formation TEXT DEFAULT '4-4-2',
+                morale TEXT DEFAULT 'Carico',
+                calendar_json TEXT,
+                history_json TEXT,
+                scorers_json TEXT,
+                form_json TEXT,
+                cup_status TEXT DEFAULT 'In corsa',
+                last_train_matchday INTEGER DEFAULT -5,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+            """
+        )
+        cols = [r["name"] for r in db.execute("PRAGMA table_info(careers)").fetchall()]
+        for col_name, col_def in [
+            ("standings_json", "TEXT"),
+            ("last_match_json", "TEXT"),
+            ("formation", "TEXT DEFAULT '4-4-2'"),
+            ("morale", "TEXT DEFAULT 'Carico'"),
+            ("calendar_json", "TEXT"),
+            ("history_json", "TEXT"),
+            ("scorers_json", "TEXT"),
+            ("form_json", "TEXT"),
+            ("cup_status", "TEXT DEFAULT 'In corsa'"),
+            ("last_train_matchday", "INTEGER DEFAULT -5"),
+        ]:
+            if col_name not in cols:
+                db.execute(f"ALTER TABLE careers ADD COLUMN {col_name} {col_def}")
+    db.commit()
+    db.close()
 
 
 def hash_password(password: str) -> str:
@@ -477,9 +562,9 @@ def current_user():
     uid = session.get("user_id")
     if not uid:
         return None
-    conn = get_db()
-    user = conn.execute("SELECT id, username FROM users WHERE id = ?", (uid,)).fetchone()
-    conn.close()
+    db = get_db()
+    user = db.execute("SELECT id, username FROM users WHERE id = ?", (uid,)).fetchone()
+    db.close()
     return dict(user) if user else None
 
 
@@ -736,8 +821,8 @@ def step_single_matchday(career: dict):
     return last_match
 
 
-def save_career_progress(conn, user_id: int, career_id: int, career: dict):
-    conn.execute(
+def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: dict):
+    db.execute(
         """
         UPDATE careers
         SET played = ?, won = ?, drawn = ?, lost = ?,
@@ -786,20 +871,26 @@ def register():
     if len(password) < 4:
         return jsonify({"error": "La password deve avere almeno 4 caratteri."}), 400
 
-    conn = get_db()
-    exists = conn.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
+    db = get_db()
+    exists = db.execute("SELECT id FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
     if exists:
-        conn.close()
+        db.close()
         return jsonify({"error": "Nome utente già in uso. Scegline un altro."}), 409
 
-    cur = conn.cursor()
-    cur.execute(
-        "INSERT INTO users (username, password_hash) VALUES (?, ?)",
-        (username, hash_password(password)),
-    )
-    user_id = cur.lastrowid
-    conn.commit()
-    conn.close()
+    if db.is_pg:
+        row = db.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?) RETURNING id",
+            (username, hash_password(password)),
+        ).fetchone()
+        user_id = row["id"]
+    else:
+        cur = db.execute(
+            "INSERT INTO users (username, password_hash) VALUES (?, ?)",
+            (username, hash_password(password)),
+        )
+        user_id = cur.lastrowid
+    db.commit()
+    db.close()
 
     session["user_id"] = user_id
     return jsonify({"user": {"id": user_id, "username": username}}), 201
@@ -811,9 +902,9 @@ def login():
     username = (data.get("username") or "").strip()
     password = data.get("password") or ""
 
-    conn = get_db()
-    user = conn.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
-    conn.close()
+    db = get_db()
+    user = db.execute("SELECT * FROM users WHERE LOWER(username) = LOWER(?)", (username,)).fetchone()
+    db.close()
 
     if not user or not verify_password(password, user["password_hash"]):
         return jsonify({"error": "Credenziali non valide."}), 401
@@ -853,8 +944,8 @@ def state():
             "market_pool": FULL_MARKET_CATALOG,
         })
 
-    conn = get_db()
-    rows = conn.execute(
+    db = get_db()
+    rows = db.execute(
         """
         SELECT id, career_name, team_name, difficulty, season_label, finestra_mercato,
                budget_mln, points, played, won, drawn, lost, goals_for, goals_against,
@@ -867,7 +958,7 @@ def state():
         """,
         (user["id"],),
     ).fetchall()
-    conn.close()
+    db.close()
 
     careers = [hydrate_career(r) for r in rows]
 
@@ -904,10 +995,10 @@ def create_career():
     if formation not in FORMATIONS:
         formation = "4-4-2"
 
-    conn = get_db()
-    count = conn.execute("SELECT COUNT(*) AS cnt FROM careers WHERE user_id = ?", (user["id"],)).fetchone()["cnt"]
+    db = get_db()
+    count = db.execute("SELECT COUNT(*) AS cnt FROM careers WHERE user_id = ?", (user["id"],)).fetchone()["cnt"]
     if count >= MAX_CAREERS_PER_USER:
-        conn.close()
+        db.close()
         return jsonify({"error": f"Hai raggiunto il limite massimo di {MAX_CAREERS_PER_USER} carriere per account."}), 400
 
     team_data = SERIE_A_2011_12[team_name]
@@ -917,39 +1008,41 @@ def create_career():
     for p in rosa:
         p["starter"] = p["nome"] in top_names
 
-    cur = conn.cursor()
-    cur.execute(
-        """
+    sql_insert = """
         INSERT INTO careers (
             user_id, career_name, team_name, difficulty, season_label,
             finestra_mercato, budget_mln, squad_json, standings_json,
             formation, morale, calendar_json, history_json, scorers_json,
             form_json, cup_status, last_train_matchday
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (
-            user["id"],
-            career_name,
-            team_name,
-            difficulty,
-            "2011/12",
-            "Mercato Estivo",
-            budget,
-            json.dumps(rosa, ensure_ascii=False),
-            json.dumps(initial_standings(), ensure_ascii=False),
-            formation,
-            "Carico",
-            json.dumps(build_calendar(team_name), ensure_ascii=False),
-            json.dumps([], ensure_ascii=False),
-            json.dumps({}, ensure_ascii=False),
-            json.dumps([], ensure_ascii=False),
-            "In corsa",
-            -5,
-        ),
+    """
+    params = (
+        user["id"],
+        career_name,
+        team_name,
+        difficulty,
+        "2011/12",
+        "Mercato Estivo",
+        budget,
+        json.dumps(rosa, ensure_ascii=False),
+        json.dumps(initial_standings(), ensure_ascii=False),
+        formation,
+        "Carico",
+        json.dumps(build_calendar(team_name), ensure_ascii=False),
+        json.dumps([], ensure_ascii=False),
+        json.dumps({}, ensure_ascii=False),
+        json.dumps([], ensure_ascii=False),
+        "In corsa",
+        -5,
     )
-    career_id = cur.lastrowid
-    conn.commit()
-    conn.close()
+    if db.is_pg:
+        row = db.execute(sql_insert + " RETURNING id", params).fetchone()
+        career_id = row["id"]
+    else:
+        cur = db.execute(sql_insert, params)
+        career_id = cur.lastrowid
+    db.commit()
+    db.close()
 
     return jsonify({"id": career_id, "message": "Carriera creata con successo!"}), 201
 
@@ -965,18 +1058,18 @@ def update_formation(career_id: int):
     if formation not in FORMATIONS:
         return jsonify({"error": "Modulo non valido. Scegli tra 4-4-2, 4-3-3, 3-5-2 o 4-2-3-1."}), 400
 
-    conn = get_db()
-    row = conn.execute("SELECT id FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT id FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
-    conn.execute(
+    db.execute(
         "UPDATE careers SET formation = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?",
         (formation, career_id, user["id"]),
     )
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
     return jsonify({"message": f"Formazione impostata su {formation}!"})
 
@@ -990,17 +1083,17 @@ def toggle_starter(career_id: int):
     data = request.get_json(silent=True) or {}
     player_name = (data.get("player_name") or "").strip()
 
-    conn = get_db()
-    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
     squad = career["squad"]
     target = next((p for p in squad if p["nome"] == player_name), None)
     if not target:
-        conn.close()
+        db.close()
         return jsonify({"error": "Calciatore non trovato nella rosa."}), 404
 
     current_starters = sum(1 for p in squad if p.get("starter"))
@@ -1008,16 +1101,16 @@ def toggle_starter(career_id: int):
         target["starter"] = False
     else:
         if current_starters >= 11:
-            conn.close()
+            db.close()
             return jsonify({"error": "Hai già 11 titolari! Togli un titolare prima di inserirne un altro."}), 400
         target["starter"] = True
 
-    conn.execute(
+    db.execute(
         "UPDATE careers SET squad_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?",
         (json.dumps(squad, ensure_ascii=False), career_id, user["id"]),
     )
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
     return jsonify({"message": f"Aggiornato stato titolare di {target['nome']}."})
 
@@ -1028,25 +1121,25 @@ def train_squad(career_id: int):
     if not user:
         return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
 
-    conn = get_db()
-    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
     if (career["played"] - career["last_train_matchday"]) < 5:
-        conn.close()
+        db.close()
         wait = 5 - (career["played"] - career["last_train_matchday"])
         return jsonify({"error": f"Ritiro intensivo disponibile tra {wait} giornate."}), 400
     if career["budget_mln"] < 1.5:
-        conn.close()
+        db.close()
         return jsonify({"error": "Servono €1.5M per organizzare il ritiro intensivo."}), 400
 
     squad = career["squad"]
     eligibles = [p for p in squad if p["overall"] < 93]
     if not eligibles:
-        conn.close()
+        db.close()
         return jsonify({"error": "Tutti i giocatori sono già al massimo livello!"}), 400
 
     chosen = random.choice(eligibles)
@@ -1054,7 +1147,7 @@ def train_squad(career_id: int):
     chosen["valore"] = round(float(chosen["valore"]) + 1.0, 1)
     new_budget = round(career["budget_mln"] - 1.5, 1)
 
-    conn.execute(
+    db.execute(
         """
         UPDATE careers
         SET budget_mln = ?, squad_json = ?, last_train_matchday = ?,
@@ -1063,8 +1156,8 @@ def train_squad(career_id: int):
         """,
         (new_budget, json.dumps(squad, ensure_ascii=False), career["played"], career_id, user["id"]),
     )
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
     return jsonify({"message": f"Ritiro completato! {chosen['nome']} sale a {chosen['overall']} OVR!"})
 
@@ -1075,21 +1168,21 @@ def play_matchday(career_id: int):
     if not user:
         return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
 
-    conn = get_db()
-    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
     if career["played"] >= TOTAL_MATCHDAYS:
-        conn.close()
+        db.close()
         return jsonify({"error": "Stagione completata (38/38 giornate)! Avvia la nuova stagione."}), 400
 
     last_match = step_single_matchday(career)
-    save_career_progress(conn, user["id"], career_id, career)
-    conn.commit()
-    conn.close()
+    save_career_progress(db, user["id"], career_id, career)
+    db.commit()
+    db.close()
 
     return jsonify({"last_match": last_match})
 
@@ -1100,23 +1193,23 @@ def simulate_rest_of_season(career_id: int):
     if not user:
         return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
 
-    conn = get_db()
-    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
     if career["played"] >= TOTAL_MATCHDAYS:
-        conn.close()
+        db.close()
         return jsonify({"error": "La stagione è già completa."}), 400
 
     while career["played"] < TOTAL_MATCHDAYS:
         step_single_matchday(career)
 
-    save_career_progress(conn, user["id"], career_id, career)
-    conn.commit()
-    conn.close()
+    save_career_progress(db, user["id"], career_id, career)
+    db.commit()
+    db.close()
 
     return jsonify({"message": f"Stagione {career['season_label']} completata! Totale punti: {career['points']}."})
 
@@ -1127,10 +1220,10 @@ def next_season(career_id: int):
     if not user:
         return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
 
-    conn = get_db()
-    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
@@ -1156,7 +1249,7 @@ def next_season(career_id: int):
     new_season_label = season_display_label(next_num)
     bonus_budget = round(career["budget_mln"] + 12.0 + obj_bonus, 1)
 
-    conn.execute(
+    db.execute(
         """
         UPDATE careers
         SET season_label = ?, finestra_mercato = 'Mercato Estivo',
@@ -1180,8 +1273,8 @@ def next_season(career_id: int):
             user["id"],
         ),
     )
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
     extra_msg = f" Obiettivo raggiunto (+€{obj_bonus:.1f}M)!" if achieved else ""
     return jsonify({"message": f"Stagione {new_season_label} avviata!{extra_msg} Mercato Estivo aperto."})
@@ -1197,10 +1290,10 @@ def transfer_action(career_id: int):
     action = data.get("action")
     player_name = (data.get("player_name") or "").strip()
 
-    conn = get_db()
-    row = conn.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
     if not row:
-        conn.close()
+        db.close()
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
@@ -1210,13 +1303,13 @@ def transfer_action(career_id: int):
     if action == "buy":
         candidate = next((p for p in FULL_MARKET_CATALOG if p["nome"] == player_name), None)
         if not candidate:
-            conn.close()
+            db.close()
             return jsonify({"error": "Giocatore non trovato sul mercato."}), 404
         if any(p["nome"] == candidate["nome"] for p in squad):
-            conn.close()
+            db.close()
             return jsonify({"error": "Questo calciatore è già nella tua rosa."}), 400
         if budget < candidate["valore"]:
-            conn.close()
+            db.close()
             return jsonify({"error": f"Budget insufficiente (servono €{candidate['valore']:.1f}M)."}), 400
 
         budget = round(budget - candidate["valore"], 1)
@@ -1233,10 +1326,10 @@ def transfer_action(career_id: int):
     elif action == "sell":
         idx = next((i for i, p in enumerate(squad) if p["nome"] == player_name), None)
         if idx is None:
-            conn.close()
+            db.close()
             return jsonify({"error": "Giocatore non presente nella tua rosa."}), 404
         if len(squad) <= 5:
-            conn.close()
+            db.close()
             return jsonify({"error": "Devi mantenere almeno 5 giocatori in rosa."}), 400
 
         sold = squad.pop(idx)
@@ -1244,10 +1337,10 @@ def transfer_action(career_id: int):
         msg = f"Ceduto {sold['nome']} per €{float(sold['valore']):.1f}M!"
 
     else:
-        conn.close()
+        db.close()
         return jsonify({"error": "Operazione di mercato non valida."}), 400
 
-    conn.execute(
+    db.execute(
         """
         UPDATE careers
         SET budget_mln = ?, squad_json = ?, updated_at = CURRENT_TIMESTAMP
@@ -1255,8 +1348,8 @@ def transfer_action(career_id: int):
         """,
         (budget, json.dumps(squad, ensure_ascii=False), career_id, user["id"]),
     )
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
     return jsonify({"message": msg})
 
@@ -1267,12 +1360,11 @@ def delete_career(career_id: int):
     if not user:
         return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
 
-    conn = get_db()
-    cur = conn.cursor()
-    cur.execute("DELETE FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"]))
+    db = get_db()
+    cur = db.execute("DELETE FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"]))
     deleted = cur.rowcount
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
     if not deleted:
         return jsonify({"error": "Carriera non trovata."}), 404
