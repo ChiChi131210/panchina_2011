@@ -749,7 +749,6 @@
         nextSeasonBtn.style.display = "none";
       }
 
-      // Ultima partita
       const matchBox = document.getElementById("lastMatchBox");
       if (c.last_match) {
         const m = c.last_match;
@@ -773,7 +772,6 @@
         matchBox.style.display = "none";
       }
 
-      // Classifica
       const stBody = document.getElementById("standingsBody");
       stBody.innerHTML = "";
       (c.standings || []).forEach((row, idx) => {
@@ -792,7 +790,6 @@
         stBody.appendChild(tr);
       });
 
-      // Calendario
       const calBody = document.getElementById("calendarBody");
       calBody.innerHTML = "";
       const nextG = c.played + 1;
@@ -811,7 +808,6 @@
         calBody.appendChild(tr);
       });
 
-      // Formazione e Rosa
       const fmtWrap = document.getElementById("formationButtons");
       fmtWrap.innerHTML = "";
       const formations = appState.formations || {};
@@ -839,7 +835,6 @@
         `In rosa: ${cnt.POR} POR · ${cnt.DIF} DIF · ${cnt.CEN} CEN · ${cnt.ATT} ATT`;
       document.getElementById("startersCountText").textContent = `${startersCnt}/11`;
 
-      // Controllo coerenza titolari vs modulo
       const warnEl = document.getElementById("formationWarning");
       if (currentFmtInfo) {
         const missing = [];
@@ -854,7 +849,6 @@
         warnEl.style.color = missing.length > 0 ? "#b45309" : "#15803d";
       }
 
-      // Lavagna campo XI
       const pitchEl = document.getElementById("pitchPreview");
       pitchEl.innerHTML = ["POR", "DIF", "CEN", "ATT"].map(r => {
         const req = currentFmtInfo ? currentFmtInfo[r] : 0;
@@ -903,7 +897,6 @@
 
       renderMarketTable();
 
-      // Marcatori
       const scorersSection = document.getElementById("scorersSection");
       const scorersBody = document.getElementById("scorersBody");
       const entries = Object.entries(c.scorers_tally || {}).sort((a, b) => b[1] - a[1]);
@@ -919,7 +912,6 @@
         scorersSection.style.display = "none";
       }
 
-      // Albo d'oro
       const histSection = document.getElementById("historySection");
       const histBody = document.getElementById("historyBody");
       if (c.history && c.history.length > 0) {
@@ -1136,7 +1128,7 @@
     }
 
     function escapeJs(str) {
-      return String(str).replaceAll("\", "\\").replaceAll("'", "\'");
+      return String(str).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
     }
 
     loadState();
