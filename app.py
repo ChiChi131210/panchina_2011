@@ -583,6 +583,7 @@ def hydrate_career(row) -> dict:
     item["objective"] = TEAM_OBJECTIVES.get(item["team_name"], {"target_pos": 10, "label": "Metà Classifica", "bonus": 5.0})
     item["last_train_matchday"] = item.get("last_train_matchday") if item.get("last_train_matchday") is not None else -5
     item["can_train"] = (item["played"] - item["last_train_matchday"]) >= 5 and item["budget_mln"] >= 1.5
+    item["market_open"] = True
     return item
 
 
@@ -678,7 +679,6 @@ def step_single_matchday(career: dict):
     recent_form.append(outcome)
     career["recent_form"] = recent_form[-5:]
 
-    # Mini evento Coppa Italia alla 20ª giornata se ancora in corsa
     cup_note = None
     if next_giornata == 20 and career.get("cup_status") == "In corsa":
         if random.random() < 0.62:

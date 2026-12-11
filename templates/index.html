@@ -732,9 +732,10 @@
       document.getElementById("standingsSeason").textContent = c.season_label;
       document.getElementById("trainBtn").disabled = !c.can_train;
 
+      const isMarketOpen = c.market_open !== false;
       const marketBadge = document.getElementById("marketWindowBadge");
-      marketBadge.textContent = c.market_open ? `APERTO · ${c.finestra_mercato}` : `CHIUSO · ${c.finestra_mercato}`;
-      marketBadge.className = `pill ${c.market_open ? "pill-facile" : "pill-chiuso"}`;
+      marketBadge.textContent = isMarketOpen ? `APERTO · ${c.finestra_mercato}` : `CHIUSO · ${c.finestra_mercato}`;
+      marketBadge.className = `pill ${isMarketOpen ? "pill-facile" : "pill-chiuso"}`;
 
       const playBtn = document.getElementById("playMatchBtn");
       const simRestBtn = document.getElementById("simRestBtn");
@@ -887,7 +888,7 @@
             </button>
           </td>
           <td>
-            <button class="btn-red" style="padding: 5px 10px; font-size: 0.78rem;" ${!c.market_open ? "disabled" : ""} onclick="transferPlayer('sell', '${escapeJs(p.nome)}')">
+            <button class="btn-red" style="padding: 5px 10px; font-size: 0.78rem;" ${!isMarketOpen ? "disabled" : ""} onclick="transferPlayer('sell', '${escapeJs(p.nome)}')">
               Cedi
             </button>
           </td>
@@ -937,6 +938,7 @@
       const c = appState.careers.find(item => item.id === selectedCareerId);
       if (!c) return;
 
+      const isMarketOpen = c.market_open !== false;
       const query = (document.getElementById("marketSearchInput").value || "").trim().toLowerCase();
       const roleFilter = document.getElementById("marketRoleFilter").value;
       const maxPrice = parseFloat(document.getElementById("marketMaxPrice").value || "999");
@@ -971,7 +973,7 @@
           <td>
             ${owned
               ? `<span class="pill pill-facile">In rosa</span>`
-              : `<button class="btn-green" style="padding: 5px 10px; font-size: 0.8rem;" ${!c.market_open ? "disabled" : ""} onclick="transferPlayer('buy', '${escapeJs(p.nome)}')">Compra</button>`
+              : `<button class="btn-green" style="padding: 5px 10px; font-size: 0.8rem;" ${!isMarketOpen ? "disabled" : ""} onclick="transferPlayer('buy', '${escapeJs(p.nome)}')">Compra</button>`
             }
           </td>
         `;
