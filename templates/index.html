@@ -301,6 +301,51 @@
       color: var(--ink);
     }
 
+    .bracket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .bracket-round {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .bracket-round h4 {
+      margin: 0 0 10px;
+      font-size: 0.92rem;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .bracket-match {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .bracket-match.user-tie {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      font-weight: 700;
+    }
+
+    .supercoppa-box {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.89rem; }
     th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
     th { background: var(--azzurro-light); color: #075985; font-weight: 700; position: sticky; top: 0; }
@@ -331,7 +376,7 @@
       <div class="brand-badge">SA '11/12</div>
       <div>
         <h1>Panchina 2011</h1>
-        <p>Gestionale Carriera Serie A 2011/12 · Tattica, Calendario, Coppa & Mercato</p>
+        <p>Gestionale Carriera Serie A 2011/12 · Tattica, Coppa, Supercoppa & Mercato</p>
       </div>
     </div>
     <div class="header-actions">
@@ -461,6 +506,7 @@
 
         <div class="nav-tabs">
           <button id="tab-campo" class="tab-btn active" onclick="switchTab('campo')">📊 Classifica & Stats</button>
+          <button id="tab-coppa" class="tab-btn" onclick="switchTab('coppa')">🏆 Coppa & Supercoppa</button>
           <button id="tab-calendario" class="tab-btn" onclick="switchTab('calendario')">📅 Calendario (38G)</button>
           <button id="tab-rosa" class="tab-btn" onclick="switchTab('rosa')">👕 Rosa & Titolari</button>
           <button id="tab-mercato" class="tab-btn" onclick="switchTab('mercato')">💼 Calciomercato</button>
@@ -517,6 +563,15 @@
           </div>
         </div>
 
+        <div id="section-coppa" style="display: none;">
+          <div id="supercoppaBox" class="supercoppa-box"></div>
+          <h3>Tabellone Coppa Italia a Eliminazione Diretta</h3>
+          <p style="color: var(--muted); margin-top: 0; font-size: 0.88rem;">
+            Turni simulati automaticamente alle giornate <strong>6ª</strong> (Ottavi), <strong>12ª</strong> (Quarti), <strong>18ª</strong> (Semifinali) e <strong>26ª</strong> (Finale).
+          </p>
+          <div id="cupBracketGrid" class="bracket-grid"></div>
+        </div>
+
         <div id="section-calendario" style="display: none;">
           <h3>Calendario Stagione (38 Giornate)</h3>
           <div style="max-height: 520px; overflow-y: auto;">
@@ -567,14 +622,14 @@
 
         <div id="section-mercato" style="display: none;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <h3 style="margin-bottom:6px;">Calciomercato — Cerca & Acquista (Serie A & Star)</h3>
+            <h3 style="margin-bottom:6px;">Calciomercato — Cerca & Acquista (Serie A & Grandi Campioni)</h3>
             <span id="marketWindowBadge" class="pill pill-facile"></span>
           </div>
           <div class="market-toolbar">
             <input
               id="marketSearchInput"
               type="text"
-              placeholder="Cerca nome o club (es. Buffon, Ibrahimovic, Napoli...)"
+              placeholder="Cerca nome o club (es. Messi, Cristiano Ronaldo, Di Maria...)"
               oninput="renderMarketTable()"
             />
             <select id="marketRoleFilter" onchange="renderMarketTable()">
@@ -586,9 +641,9 @@
             </select>
             <select id="marketMaxPrice" onchange="renderMarketTable()">
               <option value="999">Qualsiasi prezzo</option>
-              <option value="10">Fino a €10M</option>
-              <option value="20">Fino a €20M</option>
+              <option value="15">Fino a €15M</option>
               <option value="30">Fino a €30M</option>
+              <option value="50">Fino a €50M</option>
             </select>
           </div>
           <div style="max-height: 460px; overflow-y: auto;">
@@ -668,7 +723,7 @@
 
     function switchTab(tabName) {
       activeTab = tabName;
-      ["campo", "calendario", "rosa", "mercato"].forEach(t => {
+      ["campo", "coppa", "calendario", "rosa", "mercato"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tabName);
         document.getElementById(`section-${t}`).style.display = (t === tabName) ? "block" : "none";
       });
@@ -770,6 +825,76 @@
       });
     }
 
+    function renderCupAndSupercoppa(c) {
+      const sc = c.supercoppa || {};
+      const scBox = document.getElementById("supercoppaBox");
+      if (sc.played) {
+        scBox.innerHTML = `
+          <div style="font-size: 0.82rem; font-weight: 800; color: #b45309; text-transform: uppercase;">
+            ⚡ Supercoppa Italiana · Dicembre (15ª Giornata) — Giocata
+          </div>
+          <div class="score-line">${escapeHtml(sc.home)} ${sc.home_goals} – ${sc.away_goals} ${escapeHtml(sc.away)}</div>
+          <div style="font-size: 0.9rem; font-weight: 700; color: #14532d;">🏆 Vincitore: ${escapeHtml(sc.winner)}</div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">${escapeHtml(sc.note || "")}</div>
+        `;
+      } else {
+        const sortedSt = c.standings || [];
+        const leader = sortedSt[0] ? sortedSt[0].team : c.team_name;
+        const bracket = c.cup_bracket || {};
+        const cupWin = bracket.winner;
+        const cupRun = bracket.runner_up;
+        let previewTeams = "";
+        if (cupWin && cupWin !== leader) {
+          previewTeams = `Qualificate attuali: <strong>${escapeHtml(leader)}</strong> (Campionato) vs <strong>${escapeHtml(cupWin)}</strong> (Coppa Italia).`;
+        } else if (cupWin && cupWin === leader) {
+          const fin = (cupRun && cupRun !== leader) ? cupRun : (sortedSt[1] ? sortedSt[1].team : "Finalista Coppa");
+          previewTeams = `<strong>${escapeHtml(leader)}</strong> domina entrambi i fronti: entra la finalista di Coppa Italia <strong>${escapeHtml(fin)}</strong>.`;
+        } else {
+          previewTeams = `Si disputa a <strong>Dicembre (15ª giornata)</strong> tra Campione d'Italia (attualmente <strong>${escapeHtml(leader)}</strong>) e Vincitore Coppa Italia (o finalista in caso di doppietta).`;
+        }
+        scBox.innerHTML = `
+          <div style="font-size: 0.82rem; font-weight: 800; color: #b45309; text-transform: uppercase;">
+            ⚡ Supercoppa Italiana · Dicembre (15ª Giornata)
+          </div>
+          <div style="font-size: 0.94rem; margin-top: 6px; color: var(--ink);">${previewTeams}</div>
+        `;
+      }
+
+      const bracket = c.cup_bracket || { ottavi: [], quarti: [], semifinali: [], finale: {} };
+      const grid = document.getElementById("cupBracketGrid");
+      grid.innerHTML = "";
+
+      const renderTie = (m) => {
+        const h = m.home || "Da definire";
+        const a = m.away || "Da definire";
+        const hasUser = h === c.team_name || a === c.team_name;
+        const score = m.played ? `<strong>${m.home_goals} - ${m.away_goals}</strong>` : `<span style="color:var(--muted);">vs</span>`;
+        const winLine = m.winner
+          ? `<div style="margin-top:4px;font-size:0.78rem;color:#15803d;">✔ ${escapeHtml(m.winner)}</div>`
+          : "";
+        return `
+          <div class="bracket-match ${hasUser ? "user-tie" : ""}">
+            <div>${escapeHtml(h)} ${score} ${escapeHtml(a)}</div>
+            ${winLine}
+          </div>
+        `;
+      };
+
+      const rounds = [
+        { title: "Ottavi (6ª G)", items: bracket.ottavi || [] },
+        { title: "Quarti (12ª G)", items: bracket.quarti || [] },
+        { title: "Semifinali (18ª G)", items: bracket.semifinali || [] },
+        { title: "Finale (26ª G)", items: bracket.finale ? [bracket.finale] : [] },
+      ];
+
+      rounds.forEach(r => {
+        const col = document.createElement("div");
+        col.className = "bracket-round";
+        col.innerHTML = `<h4>${escapeHtml(r.title)}</h4>${r.items.map(renderTie).join("")}`;
+        grid.appendChild(col);
+      });
+    }
+
     function renderActiveCareer(c) {
       document.getElementById("activeTitle").textContent = `${c.career_name} — ${c.team_name} (${c.stadium})`;
       document.getElementById("activeMeta").textContent =
@@ -829,12 +954,16 @@
             ${hScorers && aScorers ? " · " : ""}
             ${aScorers ? `<strong>${escapeHtml(m.away_team)}:</strong> ${escapeHtml(aScorers)}` : ""}
           </div>
-          ${m.cup_note ? `<div style="margin-top: 6px; font-weight: 700; color: #b45309;">🏆 ${escapeHtml(m.cup_note)}</div>` : ""}
+          ${m.cards_note ? `<div style="margin-top: 6px; font-weight: 700; color: #334155;">${escapeHtml(m.cards_note)}</div>` : ""}
           ${m.injury_note ? `<div style="margin-top: 4px; font-weight: 700; color: #b91c1c;">🏥 ${escapeHtml(m.injury_note)}</div>` : ""}
+          ${m.cup_note ? `<div style="margin-top: 4px; font-weight: 700; color: #b45309;">🏆 ${escapeHtml(m.cup_note)}</div>` : ""}
+          ${m.supercoppa_note ? `<div style="margin-top: 4px; font-weight: 700; color: #0369a1;">⚡ ${escapeHtml(m.supercoppa_note)}</div>` : ""}
         `;
       } else {
         matchBox.style.display = "none";
       }
+
+      renderCupAndSupercoppa(c);
 
       const stBody = document.getElementById("standingsBody");
       stBody.innerHTML = "";
@@ -947,7 +1076,7 @@
               ${inj > 0 ? "disabled" : ""}
               onclick="toggleStarter('${escapeJs(p.nome)}')"
             >
-              ${inj > 0 ? "Indisponibile" : (p.starter ? "★ Titolare" : "Panchina")}
+              ${inj > 0 ? "Infortunato" : (p.starter ? "★ Titolare" : "Panchina")}
             </button>
           </td>
           <td>

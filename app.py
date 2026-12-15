@@ -25,6 +25,7 @@ if DATABASE_URL.startswith("postgres://"):
 USE_POSTGRES = bool(DATABASE_URL and psycopg2 is not None)
 MAX_CAREERS_PER_USER = 5
 TOTAL_MATCHDAYS = 38
+SUPERCOPPA_MATCHDAY = 15
 
 
 class DBWrapper:
@@ -391,6 +392,16 @@ SERIE_A_2011_12 = {
 }
 
 EXTRA_MARKET_PLAYERS = [
+    {"nome": "Lionel Messi", "ruolo": "ATT", "valore": 45.0, "overall": 94, "club": "Barcellona / Estero"},
+    {"nome": "Cristiano Ronaldo", "ruolo": "ATT", "valore": 44.0, "overall": 93, "club": "Real Madrid / Estero"},
+    {"nome": "Angel Di Maria", "ruolo": "ATT", "valore": 24.0, "overall": 85, "club": "Real Madrid / Estero"},
+    {"nome": "Xavi Hernandez", "ruolo": "CEN", "valore": 32.0, "overall": 91, "club": "Barcellona / Estero"},
+    {"nome": "Andres Iniesta", "ruolo": "CEN", "valore": 33.0, "overall": 90, "club": "Barcellona / Estero"},
+    {"nome": "Mesut Ozil", "ruolo": "CEN", "valore": 26.0, "overall": 86, "club": "Real Madrid / Estero"},
+    {"nome": "Sergio Aguero", "ruolo": "ATT", "valore": 29.0, "overall": 86, "club": "Manchester City / Estero"},
+    {"nome": "Radamel Falcao", "ruolo": "ATT", "valore": 25.0, "overall": 85, "club": "Atletico Madrid / Estero"},
+    {"nome": "Vincent Kompany", "ruolo": "DIF", "valore": 21.0, "overall": 85, "club": "Manchester City / Estero"},
+    {"nome": "Gareth Bale", "ruolo": "CEN", "valore": 25.0, "overall": 85, "club": "Tottenham / Estero"},
     {"nome": "David Pizarro", "ruolo": "CEN", "valore": 7.5, "overall": 80, "club": "Svincolato / Estero"},
     {"nome": "Fernando Gago", "ruolo": "CEN", "valore": 8.0, "overall": 79, "club": "Svincolato / Estero"},
     {"nome": "Fredy Guarin", "ruolo": "CEN", "valore": 11.0, "overall": 81, "club": "Porto / Mercato"},
@@ -409,6 +420,10 @@ EXTRA_MARKET_PLAYERS = [
 def build_full_market_catalog() -> list:
     catalog = []
     seen = set()
+    for p in EXTRA_MARKET_PLAYERS:
+        if p["nome"] not in seen:
+            seen.add(p["nome"])
+            catalog.append(dict(p))
     for team_name, info in SERIE_A_2011_12.items():
         for p in info["rosa"]:
             if p["nome"] not in seen:
@@ -416,10 +431,6 @@ def build_full_market_catalog() -> list:
                 item = dict(p)
                 item["club"] = team_name
                 catalog.append(item)
-    for p in EXTRA_MARKET_PLAYERS:
-        if p["nome"] not in seen:
-            seen.add(p["nome"])
-            catalog.append(dict(p))
     catalog.sort(key=lambda x: (-x["overall"], -x["valore"], x["nome"]))
     return catalog
 
@@ -474,11 +485,18 @@ def init_db():
                 scorers_json TEXT,
                 form_json TEXT,
                 cup_status TEXT DEFAULT 'In corsa',
+                cup_bracket_json TEXT,
+                supercoppa_json TEXT,
                 last_train_matchday INTEGER DEFAULT -5,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
             """
         )
+        for col_name, col_def in [
+            ("cup_bracket_json", "TEXT"),
+            ("supercoppa_json", "TEXT"),
+        ]:
+            db.execute(f"ALTER TABLE careers ADD COLUMN IF NOT EXISTS {col_name} {col_def}")
     else:
         db.execute(
             """
@@ -518,6 +536,8 @@ def init_db():
                 scorers_json TEXT,
                 form_json TEXT,
                 cup_status TEXT DEFAULT 'In corsa',
+                cup_bracket_json TEXT,
+                supercoppa_json TEXT,
                 last_train_matchday INTEGER DEFAULT -5,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES users (id)
@@ -535,6 +555,8 @@ def init_db():
             ("scorers_json", "TEXT"),
             ("form_json", "TEXT"),
             ("cup_status", "TEXT DEFAULT 'In corsa'"),
+            ("cup_bracket_json", "TEXT"),
+            ("supercoppa_json", "TEXT"),
             ("last_train_matchday", "INTEGER DEFAULT -5"),
         ]:
             if col_name not in cols:
@@ -558,14 +580,31 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
-def current_user():
-    uid = session.get("user_id")
-    if not uid:
-        return None
+def get_primary_user():
     db = get_db()
-    user = db.execute("SELECT id, username FROM users WHERE id = ?", (uid,)).fetchone()
+    user = db.execute("SELECT id, username FROM users ORDER BY id ASC LIMIT 1").fetchone()
     db.close()
     return dict(user) if user else None
+
+
+def current_user():
+    uid = session.get("user_id")
+    if uid:
+        db = get_db()
+        user = db.execute("SELECT id, username FROM users WHERE id = ?", (uid,)).fetchone()
+        db.close()
+        if user:
+            return dict(user)
+        session.pop("user_id", None)
+
+    if session.get("signed_out"):
+        return None
+
+    primary = get_primary_user()
+    if primary:
+        session["user_id"] = primary["id"]
+        return primary
+    return None
 
 
 def build_calendar(user_team: str) -> list:
@@ -584,10 +623,75 @@ def build_calendar(user_team: str) -> list:
     return cal
 
 
+def build_cup_bracket(user_team: str) -> dict:
+    others = [t for t in SERIE_A_2011_12 if t != user_team]
+    random.shuffle(others)
+    selected_15 = others[:15]
+    all_16 = [user_team] + selected_15
+    random.shuffle(all_16)
+
+    ottavi = []
+    for i in range(0, 16, 2):
+        ottavi.append({
+            "home": all_16[i],
+            "away": all_16[i + 1],
+            "home_goals": None,
+            "away_goals": None,
+            "winner": None,
+            "played": False,
+        })
+
+    quarti = [
+        {"home": None, "away": None, "home_goals": None, "away_goals": None, "winner": None, "played": False}
+        for _ in range(4)
+    ]
+    semifinali = [
+        {"home": None, "away": None, "home_goals": None, "away_goals": None, "winner": None, "played": False}
+        for _ in range(2)
+    ]
+    finale = {
+        "home": None,
+        "away": None,
+        "home_goals": None,
+        "away_goals": None,
+        "winner": None,
+        "runner_up": None,
+        "played": False,
+    }
+
+    return {
+        "ottavi": ottavi,
+        "quarti": quarti,
+        "semifinali": semifinale_list if (semifinale_list := semifinali) else semifinali,
+        "finale": finale,
+        "winner": None,
+        "runner_up": None,
+    }
+
+
+def initial_supercoppa() -> dict:
+    return {
+        "played": False,
+        "matchday": SUPERCOPPA_MATCHDAY,
+        "month": "Dicembre",
+        "league_champ": None,
+        "cup_champ": None,
+        "cup_runner_up": None,
+        "home": None,
+        "away": None,
+        "home_goals": None,
+        "away_goals": None,
+        "winner": None,
+        "note": None,
+    }
+
+
 def formation_fit_bonus(squad: list, formation_name: str) -> float:
     req = FORMATIONS.get(formation_name, FORMATIONS["4-4-2"])
     counts = {"POR": 0, "DIF": 0, "CEN": 0, "ATT": 0}
     for p in squad:
+        if (p.get("injured_days") or 0) > 0:
+            continue
         r = p.get("ruolo")
         if r in counts:
             counts[r] += 1
@@ -600,8 +704,10 @@ def formation_fit_bonus(squad: list, formation_name: str) -> float:
 
 def team_strength(team_name: str, player_squad: list, is_user_team: bool, difficulty: str, formation: str = "4-4-2") -> float:
     if is_user_team and player_squad:
-        starters = [p for p in player_squad if p.get("starter")]
-        lineup = starters[:11] if len(starters) >= 7 else sorted(player_squad, key=lambda x: x["overall"], reverse=True)[:11]
+        available = [p for p in player_squad if (p.get("injured_days") or 0) <= 0]
+        pool = available if available else player_squad
+        starters = [p for p in pool if p.get("starter")]
+        lineup = starters[:11] if len(starters) >= 7 else sorted(pool, key=lambda x: x["overall"], reverse=True)[:11]
         avg_ovr = sum(p["overall"] for p in lineup) / len(lineup)
         bonus = DIFFICULTY_MULTIPLIERS.get(difficulty, DIFFICULTY_MULTIPLIERS["medio"])["ai_bonus"]
         fit = formation_fit_bonus(lineup, formation)
@@ -642,6 +748,11 @@ def parse_season_num(season_label: str) -> int:
 def hydrate_career(row) -> dict:
     item = dict(row)
     squad = json.loads(item.pop("squad_json"))
+    for p in squad:
+        if "injured_days" not in p:
+            p["injured_days"] = 0
+        if "stamina" not in p:
+            p["stamina"] = 100
     if squad and not any(p.get("starter") for p in squad):
         top_names = {p["nome"] for p in sorted(squad, key=lambda x: x["overall"], reverse=True)[:11]}
         for p in squad:
@@ -662,6 +773,10 @@ def hydrate_career(row) -> dict:
     item["recent_form"] = json.loads(item["form_json"]) if item.get("form_json") else []
     item.pop("form_json", None)
     item["cup_status"] = item.get("cup_status") or "In corsa"
+    item["cup_bracket"] = json.loads(item["cup_bracket_json"]) if item.get("cup_bracket_json") else build_cup_bracket(item["team_name"])
+    item.pop("cup_bracket_json", None)
+    item["supercoppa"] = json.loads(item["supercoppa_json"]) if item.get("supercoppa_json") else initial_supercoppa()
+    item.pop("supercoppa_json", None)
     item["formation"] = item.get("formation") or "4-4-2"
     item["morale"] = item.get("morale") or "Carico"
     item["stadium"] = STADIUMS.get(item["team_name"], "Stadio di Casa")
@@ -676,8 +791,9 @@ def simulate_goal_scorers(team_name: str, goals: int, player_squad: list, is_use
     if goals <= 0:
         return []
     if is_user_team and player_squad:
-        starters = [p for p in player_squad if p.get("starter")]
-        pool = starters if starters else player_squad
+        available = [p for p in player_squad if (p.get("injured_days") or 0) <= 0]
+        starters = [p for p in (available or player_squad) if p.get("starter")]
+        pool = starters if starters else (available or player_squad)
     else:
         pool = SERIE_A_2011_12[team_name]["rosa"]
     att_or_cen = [p for p in pool if p["ruolo"] in ("ATT", "CEN")] or pool
@@ -690,12 +806,188 @@ def simulate_goal_scorers(team_name: str, goals: int, player_squad: list, is_use
     return scorers
 
 
+def simulate_cards(team_name: str, player_squad: list, is_user_team: bool) -> dict:
+    if is_user_team and player_squad:
+        available = [p for p in player_squad if (p.get("injured_days") or 0) <= 0]
+        starters = [p for p in (available or player_squad) if p.get("starter")]
+        pool = starters if starters else (available or player_squad)
+    else:
+        pool = SERIE_A_2011_12[team_name]["rosa"]
+
+    yellows = []
+    reds = []
+    candidates = list(pool)
+    random.shuffle(candidates)
+
+    num_yellows = random.choice([0, 1, 1, 2, 2, 3])
+    for p in candidates[:num_yellows]:
+        yellows.append({"nome": p["nome"], "minuto": random.randint(8, 88)})
+
+    if random.random() < 0.14 and candidates:
+        red_player = random.choice(candidates)
+        if all(y["nome"] != red_player["nome"] for y in yellows):
+            reds.append({"nome": red_player["nome"], "minuto": random.randint(15, 89)})
+
+    yellows.sort(key=lambda x: x["minuto"])
+    reds.sort(key=lambda x: x["minuto"])
+    return {"yellow": yellows, "red": reds}
+
+
+def sim_knockout_match(home: str, away: str, career: dict) -> dict:
+    user_team = career["team_name"]
+    squad = career["squad"]
+    diff = career["difficulty"]
+    formation = career["formation"]
+
+    s_h = team_strength(home, squad, home == user_team, diff, formation) + 1.1
+    s_a = team_strength(away, squad, away == user_team, diff, formation)
+    d_s = (s_h - s_a) / 8.0
+
+    hg = max(0, int(round(random.gauss(1.3 + d_s * 0.65, 1.0))))
+    ag = max(0, int(round(random.gauss(1.1 - d_s * 0.65, 0.95))))
+    if hg == ag:
+        if s_h + random.uniform(-1.5, 1.5) >= s_a:
+            hg += 1
+        else:
+            ag += 1
+
+    winner = home if hg > ag else away
+    runner_up = away if winner == home else home
+    return {
+        "home": home,
+        "away": away,
+        "home_goals": hg,
+        "away_goals": ag,
+        "winner": winner,
+        "runner_up": runner_up,
+        "played": True,
+    }
+
+
+def advance_cup_round(career: dict) -> str | None:
+    bracket = career.get("cup_bracket") or build_cup_bracket(career["team_name"])
+    user_team = career["team_name"]
+    note = None
+
+    if not all(m.get("played") for m in bracket["ottavi"]):
+        for m in bracket["ottavi"]:
+            res = sim_knockout_match(m["home"], m["away"], career)
+            m.update(res)
+            if user_team in (m["home"], m["away"]) and m["winner"] != user_team:
+                career["cup_status"] = "Eliminato agli Ottavi"
+                note = "Eliminato agli Ottavi di Coppa Italia."
+        for idx, q in enumerate(bracket["quarti"]):
+            q["home"] = bracket["ottavi"][idx * 2]["winner"]
+            q["away"] = bracket["ottavi"][idx * 2 + 1]["winner"]
+
+    elif not all(m.get("played") for m in bracket["quarti"]):
+        for m in bracket["quarti"]:
+            res = sim_knockout_match(m["home"], m["away"], career)
+            m.update(res)
+            if user_team in (m["home"], m["away"]) and m["winner"] != user_team:
+                career["cup_status"] = "Eliminato ai Quarti"
+                note = "Eliminato ai Quarti di Coppa Italia."
+        for idx, sf in enumerate(bracket["semifinali"]):
+            sf["home"] = bracket["quarti"][idx * 2]["winner"]
+            sf["away"] = bracket["quarti"][idx * 2 + 1]["winner"]
+
+    elif not all(m.get("played") for m in bracket["semifinali"]):
+        for m in bracket["semifinali"]:
+            res = sim_knockout_match(m["home"], m["away"], career)
+            m.update(res)
+            if user_team in (m["home"], m["away"]) and m["winner"] != user_team:
+                career["cup_status"] = "Eliminato in Semifinale"
+                note = "Cammino in Coppa Italia fermato in semifinale."
+        bracket["finale"]["home"] = bracket["semifinali"][0]["winner"]
+        bracket["finale"]["away"] = bracket["semifinali"][1]["winner"]
+
+    elif not bracket["finale"].get("played"):
+        res = sim_knockout_match(bracket["finale"]["home"], bracket["finale"]["away"], career)
+        bracket["finale"].update(res)
+        bracket["winner"] = res["winner"]
+        bracket["runner_up"] = res["runner_up"]
+        if res["winner"] == user_team:
+            career["cup_status"] = "Campione Coppa Italia 🏆"
+            career["budget_mln"] = round(career["budget_mln"] + 4.5, 1)
+            note = "Hai vinto la Finale di Coppa Italia (+€4.5M)!"
+        elif res["runner_up"] == user_team:
+            career["cup_status"] = "Finalista Coppa Italia"
+            career["budget_mln"] = round(career["budget_mln"] + 2.0, 1)
+            note = "Finalista di Coppa Italia (+€2.0M)."
+        else:
+            if "Eliminato" not in (career.get("cup_status") or ""):
+                career["cup_status"] = f"Vinta da {res['winner']}"
+
+    career["cup_bracket"] = bracket
+    return note
+
+
+def play_supercoppa_december(career: dict) -> str | None:
+    sc = career.get("supercoppa") or initial_supercoppa()
+    if sc.get("played"):
+        return None
+
+    sorted_st = sort_standings(career["standings"])
+    league_leader = sorted_st[0]["team"] if sorted_st else career["team_name"]
+
+    bracket = career.get("cup_bracket") or {}
+    cup_winner = bracket.get("winner")
+    cup_runner_up = bracket.get("runner_up")
+
+    if not cup_winner:
+        contenders = [r["team"] for r in sorted_st[:4]]
+        if len(contenders) < 2:
+            contenders = list(SERIE_A_2011_12.keys())[:2]
+        cup_winner = contenders[1] if contenders[1] != league_leader else contenders[0]
+        cup_runner_up = contenders[2] if len(contenders) > 2 and contenders[2] not in (league_leader, cup_winner) else contenders[0]
+
+    if cup_winner == league_leader:
+        second_team = cup_runner_up if (cup_runner_up and cup_runner_up != league_leader) else (
+            sorted_st[1]["team"] if len(sorted_st) > 1 else "Milan"
+        )
+        sc_home = league_leader
+        sc_away = second_team
+        sc_note = f"Doppietta/Primato {league_leader}: in Supercoppa va la finalista di Coppa Italia ({second_team})."
+    else:
+        sc_home = league_leader
+        sc_away = cup_winner
+        sc_note = f"Sfida di Dicembre: {league_leader} (Campionato) vs {cup_winner} (Coppa Italia)."
+
+    res = sim_knockout_match(sc_home, sc_away, career)
+    sc.update({
+        "played": True,
+        "league_champ": league_leader,
+        "cup_champ": cup_winner,
+        "cup_runner_up": cup_runner_up,
+        "home": sc_home,
+        "away": sc_away,
+        "home_goals": res["home_goals"],
+        "away_goals": res["away_goals"],
+        "winner": res["winner"],
+        "note": sc_note,
+    })
+    career["supercoppa"] = sc
+
+    user_team = career["team_name"]
+    if res["winner"] == user_team:
+        career["budget_mln"] = round(career["budget_mln"] + 2.5, 1)
+        return f"Supercoppa (Dicembre): {sc_home} {res['home_goals']}-{res['away_goals']} {sc_away} — Hai vinto il trofeo (+€2.5M)! ({sc_note})"
+    if user_team in (sc_home, sc_away):
+        return f"Supercoppa (Dicembre): {sc_home} {res['home_goals']}-{res['away_goals']} {sc_away} — Sconfitta in finale. ({sc_note})"
+    return f"Supercoppa (Dicembre): {sc_home} {res['home_goals']}-{res['away_goals']} {sc_away} — Vince {res['winner']}. ({sc_note})"
+
+
 def step_single_matchday(career: dict):
     next_giornata = career["played"] + 1
     user_team = career["team_name"]
     squad = career["squad"]
     diff = career["difficulty"]
     formation = career["formation"]
+
+    # Recupero graduale infortuni
+    for p in squad:
+        if (p.get("injured_days") or 0) > 0:
+            p["injured_days"] = max(0, int(p["injured_days"]) - 1)
 
     cal = career["calendar"]
     fixture = cal[next_giornata - 1]
@@ -764,15 +1056,39 @@ def step_single_matchday(career: dict):
     recent_form.append(outcome)
     career["recent_form"] = recent_form[-5:]
 
+    # Infortunio occasionale (solo circa l'8% delle giornate)
+    injury_note = None
+    if random.random() < 0.08:
+        eligible_inj = [p for p in squad if (p.get("injured_days") or 0) <= 0]
+        if eligible_inj:
+            injured_player = random.choice(eligible_inj)
+            days = random.choice([1, 2, 3])
+            injured_player["injured_days"] = days
+            injured_player["starter"] = False
+            injury_note = f"{injured_player['nome']} infortunato: out per {days} giornata/e."
+
+    # Cartellini gialli e rossi
+    cards_home = simulate_cards(home_team, squad, home_team == user_team)
+    cards_away = simulate_cards(away_team, squad, away_team == user_team)
+    user_cards = cards_home if is_home else cards_away
+    cards_parts = []
+    if user_cards["yellow"]:
+        cards_parts.append("🟨 " + ", ".join(f"{c['nome']} ({c['minuto']}')" for c in user_cards["yellow"]))
+    if user_cards["red"]:
+        cards_parts.append("🟥 " + ", ".join(f"{c['nome']} ({c['minuto']}')" for c in user_cards["red"]))
+    cards_note = " · ".join(cards_parts) if cards_parts else None
+
+    career["standings"] = sort_standings(list(standings_map.values()))
+
+    # Turni di Coppa Italia sulle giornate 6, 12, 18, 26
     cup_note = None
-    if next_giornata == 20 and career.get("cup_status") == "In corsa":
-        if random.random() < 0.62:
-            career["cup_status"] = "Campione Coppa Italia 🏆"
-            budget_gain = round(budget_gain + 4.5, 1)
-            cup_note = "Hai trionfato in Coppa Italia (+€4.5M)!"
-        else:
-            career["cup_status"] = "Eliminato in Semifinale"
-            cup_note = "Cammino in Coppa Italia fermato in semifinale."
+    if next_giornata in (6, 12, 18, 26):
+        cup_note = advance_cup_round(career)
+
+    # Supercoppa Italiana a dicembre (15ª giornata)
+    supercoppa_note = None
+    if next_giornata == SUPERCOPPA_MATCHDAY:
+        supercoppa_note = play_supercoppa_december(career)
 
     user_st = standings_map[user_team]
     finestra = career["finestra_mercato"]
@@ -801,7 +1117,10 @@ def step_single_matchday(career: dict):
         "stadium": fixture["stadium"],
         "scorers_home": scorers_home,
         "scorers_away": scorers_away,
+        "cards_note": cards_note,
+        "injury_note": injury_note,
         "cup_note": cup_note,
+        "supercoppa_note": supercoppa_note,
     }
 
     career["played"] = user_st["played"]
@@ -814,7 +1133,7 @@ def step_single_matchday(career: dict):
     career["budget_mln"] = round(career["budget_mln"] + budget_gain, 1)
     career["finestra_mercato"] = finestra
     career["morale"] = morale
-    career["standings"] = sort_standings(list(standings_map.values()))
+    career["squad"] = squad
     career["last_match"] = last_match
     career["calendar"] = cal
     career["scorers_tally"] = tally
@@ -828,8 +1147,9 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
         SET played = ?, won = ?, drawn = ?, lost = ?,
             goals_for = ?, goals_against = ?, points = ?,
             budget_mln = ?, finestra_mercato = ?, morale = ?, cup_status = ?,
-            standings_json = ?, last_match_json = ?, calendar_json = ?,
-            scorers_json = ?, form_json = ?, updated_at = CURRENT_TIMESTAMP
+            squad_json = ?, standings_json = ?, last_match_json = ?, calendar_json = ?,
+            scorers_json = ?, form_json = ?, cup_bracket_json = ?, supercoppa_json = ?,
+            updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ?
         """,
         (
@@ -844,11 +1164,14 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
             career["finestra_mercato"],
             career["morale"],
             career.get("cup_status") or "In corsa",
+            json.dumps(career["squad"], ensure_ascii=False),
             json.dumps(career["standings"], ensure_ascii=False),
             json.dumps(career["last_match"], ensure_ascii=False) if career["last_match"] else None,
             json.dumps(career["calendar"], ensure_ascii=False),
             json.dumps(career["scorers_tally"], ensure_ascii=False),
             json.dumps(career.get("recent_form") or [], ensure_ascii=False),
+            json.dumps(career.get("cup_bracket"), ensure_ascii=False),
+            json.dumps(career.get("supercoppa"), ensure_ascii=False),
             career_id,
             user_id,
         ),
@@ -897,6 +1220,7 @@ def register():
     db.commit()
     db.close()
 
+    session.pop("signed_out", None)
     session["user_id"] = user_id
     return jsonify({"user": {"id": user_id, "username": username}}), 201
 
@@ -914,6 +1238,7 @@ def login():
     if not user or not verify_password(password, user["password_hash"]):
         return jsonify({"error": "Credenziali non valide."}), 401
 
+    session.pop("signed_out", None)
     session["user_id"] = user["id"]
     return jsonify({"user": {"id": user["id"], "username": user["username"]}})
 
@@ -921,6 +1246,7 @@ def login():
 @app.route("/api/auth/logout", methods=["POST"])
 def logout():
     session.pop("user_id", None)
+    session["signed_out"] = True
     return jsonify({"ok": True})
 
 
@@ -956,7 +1282,7 @@ def state():
                budget_mln, points, played, won, drawn, lost, goals_for, goals_against,
                squad_json, standings_json, last_match_json, formation, morale,
                calendar_json, history_json, scorers_json, form_json, cup_status,
-               last_train_matchday, updated_at
+               cup_bracket_json, supercoppa_json, last_train_matchday, updated_at
         FROM careers
         WHERE user_id = ?
         ORDER BY updated_at DESC, id DESC
@@ -1008,7 +1334,7 @@ def create_career():
 
     team_data = SERIE_A_2011_12[team_name]
     budget = round(team_data["budget_base"] * DIFFICULTY_MULTIPLIERS[difficulty]["budget_factor"], 1)
-    rosa = [dict(p) for p in team_data["rosa"]]
+    rosa = [dict(p, injured_days=0, stamina=100) for p in team_data["rosa"]]
     top_names = {p["nome"] for p in sorted(rosa, key=lambda x: x["overall"], reverse=True)[:11]}
     for p in rosa:
         p["starter"] = p["nome"] in top_names
@@ -1018,8 +1344,8 @@ def create_career():
             user_id, career_name, team_name, difficulty, season_label,
             finestra_mercato, budget_mln, squad_json, standings_json,
             formation, morale, calendar_json, history_json, scorers_json,
-            form_json, cup_status, last_train_matchday
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            form_json, cup_status, cup_bracket_json, supercoppa_json, last_train_matchday
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
     params = (
         user["id"],
@@ -1038,6 +1364,8 @@ def create_career():
         json.dumps({}, ensure_ascii=False),
         json.dumps([], ensure_ascii=False),
         "In corsa",
+        json.dumps(build_cup_bracket(team_name), ensure_ascii=False),
+        json.dumps(initial_supercoppa(), ensure_ascii=False),
         -5,
     )
     if db.is_pg:
@@ -1101,7 +1429,11 @@ def toggle_starter(career_id: int):
         db.close()
         return jsonify({"error": "Calciatore non trovato nella rosa."}), 404
 
-    current_starters = sum(1 for p in squad if p.get("starter"))
+    if (target.get("injured_days") or 0) > 0:
+        db.close()
+        return jsonify({"error": f"{target['nome']} è infortunato e non può scendere in campo."}), 400
+
+    current_starters = sum(1 for p in squad if p.get("starter") and (p.get("injured_days") or 0) <= 0)
     if target.get("starter"):
         target["starter"] = False
     else:
@@ -1142,7 +1474,11 @@ def train_squad(career_id: int):
         return jsonify({"error": "Servono €1.5M per organizzare il ritiro intensivo."}), 400
 
     squad = career["squad"]
-    eligibles = [p for p in squad if p["overall"] < 93]
+    for p in squad:
+        if (p.get("injured_days") or 0) > 0:
+            p["injured_days"] = max(0, int(p["injured_days"]) - 1)
+
+    eligibles = [p for p in squad if p["overall"] < 95]
     if not eligibles:
         db.close()
         return jsonify({"error": "Tutti i giocatori sono già al massimo livello!"}), 400
@@ -1238,6 +1574,9 @@ def next_season(career_id: int):
     achieved = pos <= obj["target_pos"]
     obj_bonus = obj["bonus"] if achieved else 0.0
 
+    sc_winner = (career.get("supercoppa") or {}).get("winner")
+    sc_trophy = " · Supercoppa 🏆" if sc_winner == career["team_name"] else ""
+
     history = career["history"]
     history.append({
         "season": career["season_label"],
@@ -1247,21 +1586,26 @@ def next_season(career_id: int):
         "drawn": career["drawn"],
         "lost": career["lost"],
         "objective_met": achieved,
-        "cup": career.get("cup_status") or "—",
+        "cup": f"{career.get('cup_status') or '—'}{sc_trophy}",
     })
 
     next_num = parse_season_num(career["season_label"]) + 1
     new_season_label = season_display_label(next_num)
     bonus_budget = round(career["budget_mln"] + 12.0 + obj_bonus, 1)
 
+    for p in career["squad"]:
+        p["injured_days"] = 0
+        p["stamina"] = 100
+
     db.execute(
         """
         UPDATE careers
         SET season_label = ?, finestra_mercato = 'Mercato Estivo',
             budget_mln = ?, points = 0, played = 0, won = 0, drawn = 0, lost = 0,
-            goals_for = 0, goals_against = 0, standings_json = ?,
+            goals_for = 0, goals_against = 0, squad_json = ?, standings_json = ?,
             calendar_json = ?, history_json = ?, scorers_json = ?,
             form_json = ?, cup_status = 'In corsa',
+            cup_bracket_json = ?, supercoppa_json = ?,
             last_train_matchday = -5, morale = 'Carico',
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ?
@@ -1269,11 +1613,14 @@ def next_season(career_id: int):
         (
             new_season_label,
             bonus_budget,
+            json.dumps(career["squad"], ensure_ascii=False),
             json.dumps(initial_standings(), ensure_ascii=False),
             json.dumps(build_calendar(career["team_name"]), ensure_ascii=False),
             json.dumps(history, ensure_ascii=False),
             json.dumps({}, ensure_ascii=False),
             json.dumps([], ensure_ascii=False),
+            json.dumps(build_cup_bracket(career["team_name"]), ensure_ascii=False),
+            json.dumps(initial_supercoppa(), ensure_ascii=False),
             career_id,
             user["id"],
         ),
@@ -1318,12 +1665,14 @@ def transfer_action(career_id: int):
             return jsonify({"error": f"Budget insufficiente (servono €{candidate['valore']:.1f}M)."}), 400
 
         budget = round(budget - candidate["valore"], 1)
-        starters_cnt = sum(1 for p in squad if p.get("starter"))
+        starters_cnt = sum(1 for p in squad if p.get("starter") and (p.get("injured_days") or 0) <= 0)
         squad.append({
             "nome": candidate["nome"],
             "ruolo": candidate["ruolo"],
             "valore": candidate["valore"],
             "overall": candidate["overall"],
+            "injured_days": 0,
+            "stamina": 100,
             "starter": starters_cnt < 11,
         })
         msg = f"Colpo di mercato! Acquistato {candidate['nome']} ({candidate['club']}) per €{candidate['valore']:.1f}M!"
