@@ -123,6 +123,14 @@ TEAM_OBJECTIVES = {
     "Lecce": {"target_pos": 17, "label": "Permanenza in Serie A (Top 17)", "bonus": 4.5},
     "Novara": {"target_pos": 17, "label": "Miracolo Salvezza (Top 17)", "bonus": 5.5},
     "Cesena": {"target_pos": 17, "label": "Permanenza in Serie A (Top 17)", "bonus": 4.5},
+    "Torino": {"target_pos": 2, "label": "Promozione Diretta in Serie A (Top 2)", "bonus": 6.0},
+    "Sampdoria": {"target_pos": 3, "label": "Promozione in Serie A (Top 3)", "bonus": 6.0},
+    "Pescara": {"target_pos": 3, "label": "Promozione in Serie A (Top 3)", "bonus": 5.5},
+    "Verona": {"target_pos": 3, "label": "Corsa Promozione (Top 3)", "bonus": 5.0},
+    "Padova": {"target_pos": 4, "label": "Alta Classifica Serie B (Top 4)", "bonus": 4.5},
+    "Brescia": {"target_pos": 4, "label": "Alta Classifica Serie B (Top 4)", "bonus": 4.5},
+    "Varese": {"target_pos": 5, "label": "Zona Playoff Serie B (Top 5)", "bonus": 4.0},
+    "Reggina": {"target_pos": 5, "label": "Zona Playoff Serie B (Top 5)", "bonus": 4.0},
 }
 
 SERIE_A_2011_12 = {
@@ -769,7 +777,6 @@ def build_cup_bracket(user_team: str) -> dict:
     random.shuffle(serie_a_teams)
     random.shuffle(serie_b_teams)
 
-    # 16 squadre totali includendo squadre di Serie B
     b_sample = serie_b_teams[:4]
     a_sample = serie_a_teams[:11] if user_team not in SERIE_B_2011_12 else serie_a_teams[:12]
     if user_team in SERIE_B_2011_12:
@@ -926,9 +933,12 @@ def hydrate_career(row) -> dict:
     item["serie_b_standings"] = sort_standings(b_standings)
     item.pop("serie_b_standings_json", None)
 
+    item["current_league"] = "Serie B" if any(r["team"] == item["team_name"] for r in item["serie_b_standings"]) else "Serie A"
+
     item["last_match"] = json.loads(item["last_match_json"]) if item.get("last_match_json") else None
     item.pop("last_match_json", None)
-    item["calendar"] = json.loads(item["calendar_json"]) if item.get("calendar_json") else build_calendar(item["team_name"], item["standings"])
+    active_list = item["serie_b_standings"] if item["current_league"] == "Serie B" else item["standings"]
+    item["calendar"] = json.loads(item["calendar_json"]) if item.get("calendar_json") else build_calendar(item["team_name"], active_list)
     item.pop("calendar_json", None)
     item["history"] = json.loads(item["history_json"]) if item.get("history_json") else []
     item.pop("history_json", None)
@@ -1232,7 +1242,6 @@ def step_single_matchday(career: dict):
         apply_result(active_map, t1, g1, g2)
         apply_result(active_map, t2, g2, g1)
 
-    # Simula anche l'altro campionato (Serie B se utente è in A, o Serie A se utente è in B)
     other_map = standings_map if user_in_b else b_map
     other_list = list(other_map.keys())
     random.shuffle(other_list)
@@ -1482,7 +1491,7 @@ def logout():
 @app.route("/api/state", methods=["GET"])
 def state():
     user = current_user()
-    teams_meta = [
+    teams_a_meta = [
         {
             "name": team,
             "citta": info["citta"],
@@ -1492,11 +1501,22 @@ def state():
         }
         for team, info in SERIE_A_2011_12.items()
     ]
+    teams_b_meta = [
+        {
+            "name": team,
+            "citta": info["citta"],
+            "budget_base": info["budget_base"],
+            "num_giocatori": len(info["rosa"]),
+            "stadium": STADIUMS.get(team, "Stadio di Casa"),
+        }
+        for team, info in SERIE_B_2011_12.items()
+    ]
 
     if not user:
         return jsonify({
             "logged_in": False,
-            "teams": teams_meta,
+            "teams": teams_a_meta,
+            "teams_b": teams_b_meta,
             "difficulties": DIFFICULTY_MULTIPLIERS,
             "formations": FORMATIONS,
             "pitch_zones": PITCH_ZONES,
@@ -1527,7 +1547,8 @@ def state():
     return jsonify({
         "logged_in": True,
         "user": user,
-        "teams": teams_meta,
+        "teams": teams_a_meta,
+        "teams_b": teams_b_meta,
         "difficulties": DIFFICULTY_MULTIPLIERS,
         "formations": FORMATIONS,
         "pitch_zones": PITCH_ZONES,
@@ -1551,8 +1572,8 @@ def create_career():
 
     if not career_name or len(career_name) > 40:
         return jsonify({"error": "Inserisci un nome carriera (massimo 40 caratteri)."}), 400
-    if team_name not in SERIE_A_2011_12:
-        return jsonify({"error": "Squadra di Serie A 2011/12 non valida."}), 400
+    if team_name not in SERIE_A_2011_12 and team_name not in SERIE_B_2011_12:
+        return jsonify({"error": "Squadra di Serie A o Serie B 2011/12 non valida."}), 400
     if difficulty not in DIFFICULTY_MULTIPLIERS:
         return jsonify({"error": "Difficoltà non valida."}), 400
     if formation not in FORMATIONS:
@@ -1564,7 +1585,8 @@ def create_career():
         db.close()
         return jsonify({"error": f"Hai raggiunto il limite massimo di {MAX_CAREERS_PER_USER} carriere per account."}), 400
 
-    team_data = SERIE_A_2011_12[team_name]
+    is_serie_b = team_name in SERIE_B_2011_12
+    team_data = SERIE_B_2011_12[team_name] if is_serie_b else SERIE_A_2011_12[team_name]
     budget = round(team_data["budget_base"] * DIFFICULTY_MULTIPLIERS[difficulty]["budget_factor"], 1)
     rosa = [
         dict(p, injured_days=0, stamina=100, zona=default_zone_for_role(p["ruolo"]))
@@ -1576,6 +1598,7 @@ def create_career():
 
     st_a = initial_standings()
     st_b = initial_serie_b_standings()
+    active_cal = build_calendar(team_name, st_b if is_serie_b else st_a)
 
     sql_insert = """
         INSERT INTO careers (
@@ -1600,7 +1623,7 @@ def create_career():
         json.dumps(st_b, ensure_ascii=False),
         formation,
         "Carico",
-        json.dumps(build_calendar(team_name, st_a), ensure_ascii=False),
+        json.dumps(active_cal, ensure_ascii=False),
         json.dumps([], ensure_ascii=False),
         json.dumps([], ensure_ascii=False),
         json.dumps({}, ensure_ascii=False),
@@ -1620,7 +1643,8 @@ def create_career():
     db.commit()
     db.close()
 
-    return jsonify({"id": career_id, "message": "Carriera creata con successo!"}), 201
+    league_label = "Serie B" if is_serie_b else "Serie A"
+    return jsonify({"id": career_id, "message": f"Carriera {league_label} con {team_name} creata!"}), 201
 
 
 @app.route("/api/careers/<int:career_id>/formation", methods=["POST"])
@@ -1871,7 +1895,6 @@ def next_season(career_id: int):
     if not in_b and pos == 1:
         add_trophy(career, "Scudetto Serie A", career["season_label"], f"Campione d'Italia con {career['points']} punti")
 
-    # Retrocessioni Serie A (ultime 3) e Promozioni Serie B (prime 3)
     relegated_a = [r["team"] for r in sorted_a[-3:]] if len(sorted_a) >= 3 else []
     promoted_b = [r["team"] for r in sorted_b[:3]] if len(sorted_b) >= 3 else []
 
@@ -1881,7 +1904,6 @@ def next_season(career_id: int):
     new_a_teams = [r["team"] for r in sorted_a if r["team"] not in relegated_a] + promoted_b
     new_b_teams = [r["team"] for r in sorted_b if r["team"] not in promoted_b] + relegated_a
 
-    # Garantisci capienza 20 in A e 8 in B mantenendo coerenza
     seen_a = []
     for t in new_a_teams:
         if t not in seen_a:
@@ -1912,7 +1934,7 @@ def next_season(career_id: int):
     ]
 
     obj = career["objective"]
-    achieved = (not in_b) and (pos <= obj["target_pos"])
+    achieved = (pos <= obj["target_pos"])
     obj_bonus = obj["bonus"] if achieved else 0.0
 
     sc_winner = (career.get("supercoppa") or {}).get("winner")

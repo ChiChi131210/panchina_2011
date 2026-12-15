@@ -188,6 +188,28 @@
       color: #ffffff;
     }
 
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .sub-tab-btn {
+      background: #f1f5f9;
+      color: var(--ink);
+      border: 2px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--campo);
+      color: #ffffff;
+      border-color: var(--campo);
+    }
+
     .formation-box {
       background: #f0fdf4;
       border: 2px solid #86efac;
@@ -413,7 +435,7 @@
       <div class="brand-badge">SA & SB '11/12</div>
       <div>
         <h1>Panchina 2011</h1>
-        <p>Serie A & B 2011/12 · Drag & Drop Tattico, Promozioni/Retrocessioni, Coppa, Supercoppa & Trofei</p>
+        <p>Carriera Serie A o Serie B 2011/12 · Tattica Drag & Drop, Coppa, Supercoppa & Trofei</p>
       </div>
     </div>
     <div class="header-actions">
@@ -466,41 +488,77 @@
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <h2 style="margin: 0;">Menu Carriere (<span id="careerCount">0</span>/{{ max_careers }})</h2>
-            <span class="pill pill-medio">Base Storica: Serie A & B 2011/12</span>
+            <span class="pill pill-medio">Base Storica: Serie A & Serie B 2011/12</span>
           </div>
           <div id="careersContainer" class="career-list" style="margin-top: 16px;"></div>
         </div>
 
-        <div class="card">
-          <h2>Nuova Carriera Serie A 2011/12</h2>
-          <div class="grid-2">
+        <div class="grid-2">
+          <div class="card" style="border-top: 5px solid #0284c7;">
+            <h2>🇮🇹 Nuova Carriera Serie A (2011/12)</h2>
+            <p style="color: var(--muted); margin-top: 0; font-size: 0.9rem;">
+              Lotta per lo Scudetto, l'Europa o la salvezza nella massima serie.
+            </p>
             <div class="form-group">
-              <label for="careerName">Nome della carriera</label>
-              <input id="careerName" type="text" placeholder="es. Scudetto con la Juve" />
+              <label for="careerNameA">Nome della carriera Serie A</label>
+              <input id="careerNameA" type="text" placeholder="es. Scudetto con la Juve" />
             </div>
             <div class="form-group">
-              <label for="teamSelect">Squadra di Serie A (2011/12)</label>
-              <select id="teamSelect"></select>
+              <label for="teamSelectA">Squadra di Serie A</label>
+              <select id="teamSelectA"></select>
             </div>
             <div class="form-group">
-              <label for="difficultySelect">Difficoltà</label>
-              <select id="difficultySelect">
+              <label for="difficultySelectA">Difficoltà</label>
+              <select id="difficultySelectA">
                 <option value="facile">Facile (più budget, IA più morbida)</option>
                 <option value="medio" selected>Medio (equilibrio reale)</option>
                 <option value="difficile">Difficile (budget ridotto, IA più competitiva)</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="initFormationSelect">Modulo iniziale</label>
-              <select id="initFormationSelect">
+              <label for="initFormationSelectA">Modulo iniziale</label>
+              <select id="initFormationSelectA">
                 <option value="4-4-2" selected>4-4-2 (Classico bilanciato)</option>
                 <option value="4-3-3">4-3-3 (Tridente offensivo)</option>
                 <option value="3-5-2">3-5-2 (Centrocampo folto)</option>
                 <option value="4-2-3-1">4-2-3-1 (Trequartista)</option>
               </select>
             </div>
+            <button class="btn-blue" onclick="handleCreateCareer('A')">Avvia Carriera Serie A</button>
           </div>
-          <button class="btn-gold" onclick="handleCreateCareer()">Avvia Nuova Carriera</button>
+
+          <div class="card" style="border-top: 5px solid #16a34a;">
+            <h2>⚽ Nuova Carriera Serie B (2011/12)</h2>
+            <p style="color: var(--muted); margin-top: 0; font-size: 0.9rem;">
+              Parti dalla serie cadetta (Torino, Sampdoria, Pescara, Verona...) e conquista la promozione in Serie A!
+            </p>
+            <div class="form-group">
+              <label for="careerNameB">Nome della carriera Serie B</label>
+              <input id="careerNameB" type="text" placeholder="es. Scalata con il Pescara" />
+            </div>
+            <div class="form-group">
+              <label for="teamSelectB">Squadra di Serie B</label>
+              <select id="teamSelectB"></select>
+            </div>
+            <div class="form-group">
+              <label for="difficultySelectB">Difficoltà</label>
+              <select id="difficultySelectB">
+                <option value="facile">Facile (più budget, IA più morbida)</option>
+                <option value="medio" selected>Medio (equilibrio reale)</option>
+                <option value="difficile">Difficile (budget ridotto, IA più competitiva)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="initFormationSelectB">Modulo iniziale</label>
+              <select id="initFormationSelectB">
+                <option value="4-4-2" selected>4-4-2 (Classico bilanciato)</option>
+                <option value="4-3-3">4-3-3 (Tridente offensivo)</option>
+                <option value="3-5-2">3-5-2 (Centrocampo folto)</option>
+                <option value="4-2-3-1">4-2-3-1 (Trequartista)</option>
+              </select>
+            </div>
+            <button class="btn-green" onclick="handleCreateCareer('B')">Avvia Carriera Serie B</button>
+          </div>
         </div>
       </div>
 
@@ -530,30 +588,68 @@
             <button id="playMatchBtn" class="btn-green" style="font-size: 1rem; padding: 11px 18px;" onclick="playMatch()">
               ▶ Gioca Partita
             </button>
-            <button id="simRestBtn" class="btn-blue" style="font-size: 0.9rem; padding: 11px 14px;" onclick="simRestSeason()">
-              ⏩ Simula Resto Stagione
+            <button id="simRestBtn" class="btn-blue" style="font-size: 0.9rem; padding: 10px 14px;" onclick="simulateRestOfSeason()">
+              ⏭ Simula Fine Stagione
             </button>
-            <button id="nextSeasonBtn" class="btn-gold" style="display: none; font-size: 1rem; padding: 11px 20px;" onclick="nextSeason()">
+            <button id="nextSeasonBtn" class="btn-gold" style="font-size: 0.95rem; padding: 11px 16px; display: none;" onclick="startNextSeason()">
               🏆 Nuova Stagione
             </button>
           </div>
         </div>
 
-        <div id="lastMatchBox" class="match-banner" style="display: none;"></div>
+        <div id="lastMatchBox"></div>
 
         <div class="nav-tabs">
-          <button id="tab-campo" class="tab-btn active" onclick="switchTab('campo')">📊 Classifica A & B</button>
-          <button id="tab-coppa" class="tab-btn" onclick="switchTab('coppa')">🏆 Coppa & Supercoppa</button>
-          <button id="tab-trofei" class="tab-btn" onclick="switchTab('trofei')">🥇 Bacheca Trofei</button>
-          <button id="tab-infortunati" class="tab-btn" onclick="switchTab('infortunati')">🏥 Infortunati</button>
-          <button id="tab-calendario" class="tab-btn" onclick="switchTab('calendario')">📅 Calendario (38G)</button>
-          <button id="tab-rosa" class="tab-btn" onclick="switchTab('rosa')">👕 Rosa & Lavagna</button>
-          <button id="tab-mercato" class="tab-btn" onclick="switchTab('mercato')">💼 Calciomercato</button>
+          <button class="tab-btn active" data-tab="squad" onclick="switchTab('squad')">👕 Rosa & Tattica</button>
+          <button class="tab-btn" data-tab="standings" onclick="switchTab('standings')">📊 Classifiche</button>
+          <button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">📅 Calendario</button>
+          <button class="tab-btn" data-tab="cup" onclick="switchTab('cup')">🏆 Coppa & Supercoppa</button>
+          <button class="tab-btn" data-tab="market" onclick="switchTab('market')">💸 Calciomercato</button>
+          <button class="tab-btn" data-tab="history" onclick="switchTab('history')">🏅 Storico & Trofei</button>
         </div>
 
-        <div id="section-campo">
-          <h3>Classifica Serie A (<span id="standingsSeason"></span>) — Ultime 3 retrocedono in Serie B</h3>
-          <div style="max-height: 430px; overflow-y: auto;">
+        <div id="tab-squad" style="margin-top: 16px;">
+          <div class="formation-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <strong>Modulo & Lavagna Drag & Drop: <span id="currentFormationLabel"></span></strong>
+              <span id="startersCountBadge" class="pill pill-facile">Titolari: 0/11</span>
+            </div>
+            <p id="formationDesc" style="margin: 6px 0 10px; font-size: 0.88rem; color: #166534;"></p>
+            <div class="formation-buttons" id="formationButtons"></div>
+            <div id="pitchZonesGrid" class="pitch-zones-grid"></div>
+          </div>
+
+          <h3>Calciatori in Rosa (trascina una riga su una zona del campo sopra oppure usa "Titolare")</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stato</th>
+                  <th>Zona</th>
+                  <th>Giocatore</th>
+                  <th>Ruolo</th>
+                  <th>OVR</th>
+                  <th>Energia</th>
+                  <th>Valore</th>
+                  <th>Azione</th>
+                </tr>
+              </thead>
+              <tbody id="squadTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-standings" style="display: none; margin-top: 16px;">
+          <div class="sub-tabs">
+            <button id="subTabSerieA" class="sub-tab-btn active" onclick="switchStandingsLeague('A')">
+              🇮🇹 Classifica Serie A
+            </button>
+            <button id="subTabSerieB" class="sub-tab-btn" onclick="switchStandingsLeague('B')">
+              ⚽ Classifica Serie B
+            </button>
+          </div>
+          <h3 id="standingsTitle">Classifica Serie A 2011/12</h3>
+          <div style="overflow-x: auto;">
             <table>
               <thead>
                 <tr>
@@ -563,121 +659,27 @@
                   <th>V</th>
                   <th>P</th>
                   <th>S</th>
-                  <th>GF:GS</th>
+                  <th>GF</th>
+                  <th>GS</th>
+                  <th>DR</th>
                   <th>Pt</th>
                 </tr>
               </thead>
               <tbody id="standingsBody"></tbody>
             </table>
           </div>
+          <p id="standingsLegend" style="margin-top: 10px; font-size: 0.85rem; color: var(--muted);"></p>
+        </div>
 
-          <h3>Classifica Serie B 2011/12 — Prime 3 promosse in Serie A</h3>
-          <div style="max-height: 300px; overflow-y: auto;">
+        <div id="tab-calendar" style="display: none; margin-top: 16px;">
+          <h3>Calendario Stagionale (38 Giornate)</h3>
+          <div style="overflow-x: auto; max-height: 460px; overflow-y: auto;">
             <table>
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Squadra</th>
-                  <th>G</th>
-                  <th>V</th>
-                  <th>P</th>
-                  <th>S</th>
-                  <th>GF:GS</th>
-                  <th>Pt</th>
-                </tr>
-              </thead>
-              <tbody id="serieBBody"></tbody>
-            </table>
-          </div>
-
-          <div class="grid-2" style="margin-top: 18px;">
-            <div id="scorersSection" style="display: none;">
-              <h3>Marcatori Stagionali della Tua Squadra</h3>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Calciatore</th>
-                    <th>Gol</th>
-                  </tr>
-                </thead>
-                <tbody id="scorersBody"></tbody>
-              </table>
-            </div>
-
-            <div id="historySection" style="display: none;">
-              <h3>Albo d'Oro Stagioni Completate</h3>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Stagione</th>
-                    <th>Piazzamento</th>
-                    <th>Punti</th>
-                    <th>Coppa / Obiettivo</th>
-                  </tr>
-                </thead>
-                <tbody id="historyBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="section-coppa" style="display: none;">
-          <div id="supercoppaBox" class="supercoppa-box"></div>
-          <h3>Tabellone Coppa Italia a Eliminazione Diretta (con club di Serie B)</h3>
-          <p style="color: var(--muted); margin-top: 0; font-size: 0.88rem;">
-            Turni simulati automaticamente alle giornate <strong>6ª</strong> (Ottavi), <strong>12ª</strong> (Quarti), <strong>18ª</strong> (Semifinali) e <strong>26ª</strong> (Finale).
-          </p>
-          <div id="cupBracketGrid" class="bracket-grid"></div>
-        </div>
-
-        <div id="section-trofei" style="display: none;">
-          <h3>🥇 Bacheca Trofei Vinti</h3>
-          <p style="color: var(--muted); margin-top: 0; font-size: 0.88rem;">
-            Tutti i trofei e le promozioni conquistati durante la tua carriera.
-          </p>
-          <div id="trophyCabinetGrid" class="trophy-grid"></div>
-        </div>
-
-        <div id="section-infortunati" style="display: none;">
-          <h3>🏥 Infortunati della Tua Rosa</h3>
-          <div style="max-height: 240px; overflow-y: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Calciatore</th>
-                  <th>Ruolo</th>
-                  <th>OVR</th>
-                  <th>Giornate Stop</th>
-                </tr>
-              </thead>
-              <tbody id="myInjuriesBody"></tbody>
-            </table>
-          </div>
-
-          <h3>🏥 Infortunati nel Campionato (Serie A & B)</h3>
-          <div style="max-height: 300px; overflow-y: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Squadra</th>
-                  <th>Calciatore</th>
-                  <th>Ruolo</th>
-                  <th>Giornate Stop</th>
-                </tr>
-              </thead>
-              <tbody id="leagueInjuriesBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div id="section-calendario" style="display: none;">
-          <h3>Calendario Stagione (38 Giornate)</h3>
-          <div style="max-height: 520px; overflow-y: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>G</th>
-                  <th>Match</th>
+                  <th>Giornata</th>
+                  <th>Casa / Trasferta</th>
+                  <th>Avversario</th>
                   <th>Stadio</th>
                   <th>Esito</th>
                 </tr>
@@ -687,71 +689,45 @@
           </div>
         </div>
 
-        <div id="section-rosa" style="display: none;">
-          <div class="formation-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong>Lavagna Tattica Drag & Drop — Trascina un giocatore (es. DC → TS) in qualsiasi zona del campo:</strong>
-              <span id="squadRoleCounts" style="font-size: 0.85rem; color: var(--muted);"></span>
-            </div>
-            <div class="formation-buttons" id="formationButtons"></div>
-            <div id="formationDesc" style="font-size: 0.88rem; color: var(--muted);"></div>
-            <div id="formationWarning" style="font-size: 0.85rem; font-weight: 700; color: #b45309; margin-top: 6px;"></div>
-
-            <div id="pitchPreview" class="pitch-zones-grid"></div>
-          </div>
-
-          <h3>Tua Rosa (<span id="startersCountText">0/11</span> Titolari · Trascina una riga su una zona o gestisci titolari/cessioni)</h3>
-          <div style="max-height: 440px; overflow-y: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Giocatore</th>
-                  <th>Ruolo</th>
-                  <th>Zona Campo</th>
-                  <th>OVR</th>
-                  <th>Condizione</th>
-                  <th>Valore</th>
-                  <th>Titolare</th>
-                  <th>Mercato</th>
-                </tr>
-              </thead>
-              <tbody id="squadBody"></tbody>
-            </table>
-          </div>
+        <div id="tab-cup" style="display: none; margin-top: 16px;">
+          <div id="supercoppaBox" class="supercoppa-box"></div>
+          <h3>Tabellone Coppa Italia (Ottavi · Quarti · Semifinali · Finale)</h3>
+          <div id="cupBracketContainer" class="bracket-grid"></div>
+          <h3>Infermeria del Campionato</h3>
+          <div id="leagueInjuriesBox"></div>
         </div>
 
-        <div id="section-mercato" style="display: none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <h3 style="margin-bottom:6px;">Calciomercato — Cerca & Acquista (Serie A, Serie B & Grandi Campioni)</h3>
-            <span id="marketWindowBadge" class="pill pill-facile"></span>
+        <div id="tab-market" style="display: none; margin-top: 16px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <h3 style="margin: 0;">Calciomercato 2011/12 (Sempre Aperto)</h3>
+            <span id="marketWindowPill" class="pill pill-facile"></span>
           </div>
-          <div class="market-toolbar">
-            <input
-              id="marketSearchInput"
-              type="text"
-              placeholder="Cerca nome o club (es. Pogba, Neymar, Balotelli, Quagliarella, Immobile, Verratti...)"
-              oninput="renderMarketTable()"
-            />
-            <select id="marketRoleFilter" onchange="renderMarketTable()">
+
+          <div class="market-toolbar" style="margin-top: 12px;">
+            <input id="marketSearch" type="text" placeholder="Cerca giocatore o club (es. Messi, Verratti, Pirlo, Juve)..." oninput="renderMarket()" />
+            <select id="marketRoleFilter" onchange="renderMarket()">
               <option value="ALL">Tutti i ruoli</option>
               <option value="POR">Portieri (POR)</option>
               <option value="DIF">Difensori (DIF)</option>
               <option value="CEN">Centrocampisti (CEN)</option>
               <option value="ATT">Attaccanti (ATT)</option>
             </select>
-            <select id="marketMaxPrice" onchange="renderMarketTable()">
+            <select id="marketMaxPrice" onchange="renderMarket()">
               <option value="999">Qualsiasi prezzo</option>
-              <option value="15">Fino a €15M</option>
-              <option value="30">Fino a €30M</option>
-              <option value="50">Fino a €50M</option>
+              <option value="5">Fino a €5.0M</option>
+              <option value="12">Fino a €12.0M</option>
+              <option value="20">Fino a €20.0M</option>
+              <option value="35">Fino a €35.0M</option>
             </select>
           </div>
-          <div style="max-height: 460px; overflow-y: auto;">
+          <p id="marketCountInfo" style="margin: 0 0 10px; font-size: 0.85rem; color: var(--muted);"></p>
+
+          <div style="overflow-x: auto; max-height: 420px; overflow-y: auto;">
             <table>
               <thead>
                 <tr>
                   <th>Giocatore</th>
-                  <th>Club</th>
+                  <th>Provenienza</th>
                   <th>Ruolo</th>
                   <th>OVR</th>
                   <th>Prezzo</th>
@@ -762,16 +738,59 @@
             </table>
           </div>
         </div>
+
+        <div id="tab-history" style="display: none; margin-top: 16px;">
+          <h3>🥇 Bacheca Trofei</h3>
+          <div id="trophyCabinetContainer" class="trophy-grid"></div>
+
+          <h3>Marcatori della Stagione (Tua Squadra)</h3>
+          <div id="scorersBox"></div>
+
+          <h3>Storico Stagioni Completate</h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Stagione</th>
+                  <th>Posizione</th>
+                  <th>Punti</th>
+                  <th>V / P / S</th>
+                  <th>Coppa & Note</th>
+                  <th>Obiettivo</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    const PITCH_ZONES = ["POR", "TD", "DC", "TS", "CEN", "AD", "AS", "ATT"];
+    let deferredPrompt = null;
     let appState = null;
-    let selectedCareerId = null;
-    let activeTab = "campo";
-    let deferredInstallPrompt = null;
-    let draggedPlayerName = null;
+    let activeCareerId = null;
+    let currentTab = "squad";
+    let standingsLeague = "A";
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("btn-install-app");
+      if (btn) btn.style.display = "inline-block";
+    });
+
+    async function installPwaApp() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        showAlert("Per installare l'app: usa l'icona di installazione nella barra del browser o 'Aggiungi a schermata Home'.", "ok");
+      }
+    }
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -779,151 +798,398 @@
       });
     }
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById("btn-install-app");
-      if (btn) btn.style.display = "inline-flex";
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      const btn = document.getElementById("btn-install-app");
-      if (btn) btn.style.display = "none";
-      showAlert("Panchina 2011 installato sul dispositivo!");
-    });
-
-    async function installPwaApp() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const { outcome } = await deferredInstallPrompt.userChoice;
-        if (outcome === "accepted") {
-          deferredInstallPrompt = null;
-        }
-        return;
-      }
-
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-      if (isIOS) {
-        showAlert("Su iPhone/iPad: tocca Condividi (quadrato con freccia) e scegli 'Aggiungi alla schermata Home'.");
-      } else {
-        showAlert("Per installare l'app: apri il menu del browser (⋮) e clicca 'Installa Panchina 2011' oppure 'Aggiungi a schermata Home'.");
-      }
-    }
-
-    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
-      const btn = document.getElementById("btn-install-app");
-      if (btn) btn.style.display = "none";
-    }
-
     function showAlert(msg, type = "ok") {
       const box = document.getElementById("alertBox");
-      box.className = `alert ${type}`;
       box.textContent = msg;
+      box.className = `alert ${type}`;
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function switchTab(tabName) {
-      activeTab = tabName;
-      ["campo", "coppa", "trofei", "infortunati", "calendario", "rosa", "mercato"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("active", t === tabName);
-        document.getElementById(`section-${t}`).style.display = (t === tabName) ? "block" : "none";
-      });
+    function clearAlert() {
+      const box = document.getElementById("alertBox");
+      box.className = "alert";
+      box.textContent = "";
     }
 
-    function goToCareerMenu() {
-      selectedCareerId = null;
-      renderApp();
+    async function api(url, method = "GET", body = null) {
+      const opts = { method, headers: { "Content-Type": "application/json" } };
+      if (body !== null) opts.body = JSON.stringify(body);
+      const res = await fetch(url, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Errore imprevisto.");
+      return data;
     }
 
-    function openCareer(id) {
-      selectedCareerId = id;
-      activeTab = "campo";
-      renderApp();
-      switchTab("campo");
+    async function refreshState(preferredCareerId = null) {
+      const data = await api("/api/state");
+      appState = data;
+      renderAll(preferredCareerId);
     }
 
-    async function loadState() {
-      const res = await fetch("/api/state");
-      appState = await res.json();
-      renderApp();
-    }
-
-    function renderApp() {
+    function renderAll(preferredCareerId = null) {
       const userBar = document.getElementById("userBar");
       const authSection = document.getElementById("authSection");
       const gameSection = document.getElementById("gameSection");
-      const menuSection = document.getElementById("careerMenuSection");
-      const careerPanel = document.getElementById("activeCareerPanel");
 
       if (!appState.logged_in) {
-        userBar.innerHTML = `<span>Non connesso</span>`;
+        userBar.innerHTML = `<span>Ospite</span>`;
         authSection.style.display = "block";
         gameSection.style.display = "none";
+        activeCareerId = null;
         return;
       }
 
       userBar.innerHTML = `
-        <span>Mister <strong>${escapeHtml(appState.user.username)}</strong></span>
+        <span>Allenatore: <strong>${escapeHtml(appState.user.username)}</strong></span>
         <button class="btn-light" style="padding: 6px 12px; font-size: 0.82rem;" onclick="handleLogout()">Esci</button>
       `;
       authSection.style.display = "none";
       gameSection.style.display = "block";
 
-      const teamSelect = document.getElementById("teamSelect");
-      if (teamSelect.options.length === 0) {
-        appState.teams.forEach(t => {
-          const opt = document.createElement("option");
-          opt.value = t.name;
-          opt.textContent = `${t.name} (${t.citta}) — Budget base €${t.budget_base.toFixed(1)}M`;
-          teamSelect.appendChild(opt);
-        });
+      const teamSelectA = document.getElementById("teamSelectA");
+      const prevA = teamSelectA.value;
+      teamSelectA.innerHTML = (appState.teams || [])
+        .map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.citta)}) · Budget €${t.budget_base.toFixed(1)}M</option>`)
+        .join("");
+      if (prevA) teamSelectA.value = prevA;
+
+      const teamSelectB = document.getElementById("teamSelectB");
+      const prevB = teamSelectB.value;
+      teamSelectB.innerHTML = (appState.teams_b || [])
+        .map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.citta)}) · Budget €${t.budget_base.toFixed(1)}M</option>`)
+        .join("");
+      if (prevB) teamSelectB.value = prevB;
+
+      document.getElementById("careerCount").textContent = appState.careers.length;
+      renderCareersList();
+
+      if (preferredCareerId) {
+        activeCareerId = preferredCareerId;
       }
 
-      const activeCareer = selectedCareerId ? appState.careers.find(c => c.id === selectedCareerId) : null;
+      const activeCareer = appState.careers.find((c) => c.id === activeCareerId) || null;
       if (activeCareer) {
-        menuSection.style.display = "none";
-        careerPanel.style.display = "block";
+        activeCareerId = activeCareer.id;
+        const cInB = (appState.teams_b || []).some((t) => t.name === activeCareer.team_name);
+        standingsLeague = cInB ? "B" : "A";
+        document.getElementById("careerMenuSection").style.display = "none";
+        document.getElementById("activeCareerPanel").style.display = "block";
         renderActiveCareer(activeCareer);
       } else {
-        menuSection.style.display = "block";
-        careerPanel.style.display = "none";
-        renderCareerMenu();
+        activeCareerId = null;
+        document.getElementById("careerMenuSection").style.display = "block";
+        document.getElementById("activeCareerPanel").style.display = "none";
       }
     }
 
-    function renderCareerMenu() {
-      document.getElementById("careerCount").textContent = appState.careers.length;
-      const listEl = document.getElementById("careersContainer");
-      listEl.innerHTML = "";
+    function goToCareerMenu() {
+      activeCareerId = null;
+      document.getElementById("activeCareerPanel").style.display = "none";
+      document.getElementById("careerMenuSection").style.display = "block";
+      renderCareersList();
+    }
 
-      if (appState.careers.length === 0) {
-        listEl.innerHTML = `<p style="color: var(--muted);">Non hai ancora carriere attive. Creane una qui sotto!</p>`;
+    function openCareer(id) {
+      activeCareerId = id;
+      const c = appState.careers.find((item) => item.id === id);
+      if (c) {
+        const isB = (appState.teams_b || []).some((t) => t.name === c.team_name);
+        standingsLeague = isB ? "B" : "A";
+      }
+      document.getElementById("careerMenuSection").style.display = "none";
+      document.getElementById("activeCareerPanel").style.display = "block";
+      renderActiveCareer(c);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderCareersList() {
+      const container = document.getElementById("careersContainer");
+      if (!appState.careers.length) {
+        container.innerHTML = `<p style="color: var(--muted);">Nessuna carriera salvata. Avviane una qui sotto in Serie A o in Serie B!</p>`;
         return;
       }
-
-      appState.careers.forEach(c => {
-        const card = document.createElement("div");
-        card.className = "career-box";
-        card.innerHTML = `
-          <div style="display:flex; justify-content:space-between; align-items:start; gap:8px;">
-            <div>
-              <strong>${escapeHtml(c.career_name)}</strong>
-              <div style="color: var(--azzurro); font-weight: 700; margin-top: 2px;">${escapeHtml(c.team_name)}</div>
+      container.innerHTML = appState.careers
+        .map((c) => {
+          const isB = (appState.teams_b || []).some((t) => t.name === c.team_name);
+          const diffInfo = appState.difficulties[c.difficulty] || { label: c.difficulty };
+          const isSelected = c.id === activeCareerId;
+          return `
+            <div class="career-box" style="${isSelected ? "border-color: #0284c7; background: #f0f9ff;" : ""}">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong>${escapeHtml(c.career_name)}</strong>
+                <span class="pill pill-${escapeHtml(c.difficulty)}">${escapeHtml(diffInfo.label)}</span>
+              </div>
+              <p style="margin: 8px 0 4px; font-size: 0.95rem;">
+                <strong>${escapeHtml(c.team_name)}</strong> (${isB ? "Serie B" : "Serie A"}) · Stagione ${escapeHtml(c.season_label)}
+              </p>
+              <p style="margin: 0 0 12px; font-size: 0.86rem; color: var(--muted);">
+                Giornate: <strong>${c.played}/38</strong> · Punti: <strong>${c.points}</strong> · Budget: <strong>€${Number(c.budget_mln).toFixed(1)}M</strong>
+              </p>
+              <div style="display: flex; gap: 8px;">
+                <button class="btn-blue" style="padding: 8px 12px; font-size: 0.85rem;" onclick="openCareer(${c.id})">Apri Carriera</button>
+                <button class="btn-red" style="padding: 8px 12px; font-size: 0.85rem;" onclick="handleDeleteCareer(${c.id})">Elimina</button>
+              </div>
             </div>
-            <span class="pill pill-${c.difficulty}">${c.difficulty.toUpperCase()}</span>
-          </div>
-          <p style="margin: 10px 0; font-size: 0.88rem; color: var(--muted);">
-            Stagione: <strong>${escapeHtml(c.season_label)}</strong> · Giornata <strong>${c.played}/38</strong><br/>
-            Modulo: <strong>${escapeHtml(c.formation)}</strong> · Pt: <strong>${c.points}</strong><br/>
-            Budget: <strong>€${Number(c.budget_mln).toFixed(1)}M</strong>
-          </p>
-          <div style="display:flex; gap:8px;">
-            <button class="btn-green" style="padding:7px 14px; font-size:0.85rem;" onclick="openCareer(${c.id})">Carica Carriera</button>
-            <button class="btn-red" style="padding:7px 12px; font-size:0.85rem;" onclick="deleteCareer(${c.id})">Elimina</button>
+          `;
+        })
+        .join("");
+    }
+
+    function renderActiveCareer(c) {
+      if (!c) return;
+      const isB = (appState.teams_b || []).some((t) => t.name === c.team_name);
+      document.getElementById("activeTitle").textContent = `${c.career_name} — ${c.team_name} (${isB ? "Serie B" : "Serie A"})`;
+      document.getElementById("activeMeta").textContent =
+        `Stagione ${c.season_label} · ${c.stadium} · Giornata ${c.played}/38 · ${c.won}V ${c.drawn}P ${c.lost}S · ${c.points} pt · ${c.finestra_mercato}`;
+
+      const obj = c.objective || { label: "Obiettivo Stagione", bonus: 5.0 };
+      document.getElementById("objectiveLine").textContent =
+        `🎯 Obiettivo Società: ${obj.label} (Bonus: +€${Number(obj.bonus).toFixed(1)}M)`;
+
+      document.getElementById("cupStatusText").textContent = c.cup_status || "In corsa";
+      const formArr = c.recent_form || [];
+      document.getElementById("recentFormDots").innerHTML = formArr.length
+        ? formArr.map((f) => `<span class="form-dot dot-${f}">${f}</span>`).join("")
+        : `<span style="color: var(--muted);">Nessuna gara giocata</span>`;
+
+      document.getElementById("activeBudgetPill").textContent = `Budget: €${Number(c.budget_mln).toFixed(1)}M`;
+      document.getElementById("moralePill").textContent = `Morale: ${c.morale || "Carico"}`;
+
+      const trainBtn = document.getElementById("trainBtn");
+      const waitMatches = 5 - (c.played - (c.last_train_matchday ?? -5));
+      if (waitMatches > 0) {
+        trainBtn.disabled = true;
+        trainBtn.textContent = `⚡ Ritiro (tra ${waitMatches} g.)`;
+      } else {
+        trainBtn.disabled = Number(c.budget_mln) < 1.5;
+        trainBtn.textContent = `⚡ Ritiro (+1 OVR & Energia · €1.5M)`;
+      }
+
+      const seasonDone = c.played >= 38;
+      document.getElementById("playMatchBtn").disabled = seasonDone;
+      document.getElementById("simRestBtn").disabled = seasonDone;
+      document.getElementById("nextSeasonBtn").style.display = seasonDone ? "inline-block" : "none";
+
+      const matchBox = document.getElementById("lastMatchBox");
+      if (c.last_match) {
+        const m = c.last_match;
+        const hScorers = (m.scorers_home || []).map((s) => `${s.nome} ${s.minuto}'`).join(", ");
+        const aScorers = (m.scorers_away || []).map((s) => `${s.nome} ${s.minuto}'`).join(", ");
+        matchBox.innerHTML = `
+          <div class="match-banner">
+            <div style="font-size: 0.82rem; font-weight: 700; color: #0369a1;">
+              ULTIMO RISULTATO · GIORNATA ${m.giornata} (${escapeHtml(m.season)}) · ${escapeHtml(m.stadium || "")}
+            </div>
+            <div class="score-line">${escapeHtml(m.home_team)} ${m.home_goals} - ${m.away_goals} ${escapeHtml(m.away_team)}</div>
+            <div style="font-size: 0.86rem; color: #334155;">
+              ${hScorers ? `⚽ <strong>${escapeHtml(m.home_team)}:</strong> ${escapeHtml(hScorers)}<br>` : ""}
+              ${aScorers ? `⚽ <strong>${escapeHtml(m.away_team)}:</strong> ${escapeHtml(aScorers)}<br>` : ""}
+              ${m.cards_note ? `📋 <strong>Cartellini:</strong> ${escapeHtml(m.cards_note)}<br>` : ""}
+              ${m.injury_note ? `🩺 <strong>Infortunio:</strong> ${escapeHtml(m.injury_note)}<br>` : ""}
+              ${m.cup_note ? `🏆 <strong>Coppa Italia:</strong> ${escapeHtml(m.cup_note)}<br>` : ""}
+              ${m.supercoppa_note ? `🥇 <strong>Supercoppa:</strong> ${escapeHtml(m.supercoppa_note)}` : ""}
+            </div>
           </div>
         `;
-        listEl.appendChild(card);
+      } else {
+        matchBox.innerHTML = "";
+      }
+
+      renderSquadAndTactics(c);
+      renderStandings(c);
+      renderCalendar(c);
+      renderCupAndSupercoppa(c);
+      renderMarket(c);
+      renderHistory(c);
+      switchTab(currentTab);
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
+      ["squad", "standings", "calendar", "cup", "market", "history"].forEach((name) => {
+        const el = document.getElementById(`tab-${name}`);
+        if (el) el.style.display = name === tabName ? "block" : "none";
+      });
+    }
+
+    function switchStandingsLeague(leagueCode) {
+      standingsLeague = leagueCode;
+      const c = appState.careers.find((item) => item.id === activeCareerId);
+      if (c) renderStandings(c);
+    }
+
+    function renderSquadAndTactics(c) {
+      const fmt = c.formation || "4-4-2";
+      const fmtInfo = (appState.formations && appState.formations[fmt]) || { desc: "" };
+      document.getElementById("currentFormationLabel").textContent = fmt;
+      document.getElementById("formationDesc").textContent = fmtInfo.desc || "";
+
+      const fmtButtons = document.getElementById("formationButtons");
+      const formationsList = Object.keys(appState.formations || { "4-4-2": {}, "4-3-3": {}, "3-5-2": {}, "4-2-3-1": {} });
+      fmtButtons.innerHTML = formationsList
+        .map((f) => `<button class="fmt-btn ${f === fmt ? "active" : ""}" onclick="setFormation('${f}')">${f}</button>`)
+        .join("");
+
+      const starters = c.squad.filter((p) => p.starter && (p.injured_days || 0) <= 0);
+      document.getElementById("startersCountBadge").textContent = `Titolari: ${starters.length}/11`;
+
+      const zonesGrid = document.getElementById("pitchZonesGrid");
+      zonesGrid.innerHTML = PITCH_ZONES.map((z) => {
+        const inZone = starters.filter((p) => (p.zona || "CEN") === z);
+        return `
+          <div class="pitch-zone-card" data-zone="${z}"
+               ondragover="onZoneDragOver(event)"
+               ondragleave="onZoneDragLeave(event)"
+               ondrop="onZoneDrop(event, '${z}')">
+            <strong>ZONA ${z}</strong>
+            ${
+              inZone.length
+                ? inZone.map((p) => `
+                    <div class="zone-chip" draggable="true" ondragstart="onPlayerDragStart(event, '${escapeJs(p.nome)}')">
+                      <span>${escapeHtml(p.nome)}</span>
+                      <span>${p.overall}</span>
+                    </div>
+                  `).join("")
+                : `<div style="opacity: 0.7; font-size: 0.76rem;">Trascina qui</div>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      const tbody = document.getElementById("squadTableBody");
+      tbody.innerHTML = c.squad
+        .map((p) => {
+          const inj = p.injured_days || 0;
+          const stam = p.stamina ?? 100;
+          const stamColor = stam >= 70 ? "#16a34a" : stam >= 45 ? "#f59e0b" : "#ef4444";
+          const statusBadge = inj > 0
+            ? `<span class="pill pill-chiuso">Out ${inj}g</span>`
+            : p.starter
+              ? `<span class="pill pill-facile">Titolare</span>`
+              : `<span class="pill pill-medio">Panchina</span>`;
+          return `
+            <tr draggable="${inj <= 0}" ondragstart="onPlayerDragStart(event, '${escapeJs(p.nome)}')" style="cursor: ${inj <= 0 ? "grab" : "default"};">
+              <td>${statusBadge}</td>
+              <td><strong>${escapeHtml(p.zona || p.ruolo)}</strong></td>
+              <td><strong>${escapeHtml(p.nome)}</strong></td>
+              <td><span class="ruolo-badge ${escapeHtml(p.ruolo)}">${escapeHtml(p.ruolo)}</span></td>
+              <td><strong>${p.overall}</strong></td>
+              <td>
+                <span class="stamina-bar"><span class="stamina-fill" style="width:${stam}%; background:${stamColor};"></span></span>
+                <span>${stam}%</span>
+              </td>
+              <td>€${Number(p.valore).toFixed(1)}M</td>
+              <td>
+                <button class="btn-light" style="border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 0.8rem;"
+                        ${inj > 0 ? "disabled" : ""}
+                        onclick="toggleStarter('${escapeJs(p.nome)}')">
+                  ${p.starter ? "In Panchina" : "Titolare"}
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function onPlayerDragStart(event, playerName) {
+      event.dataTransfer.setData("text/plain", playerName);
+      event.dataTransfer.effectAllowed = "move";
+    }
+
+    function onZoneDragOver(event) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      const card = event.currentTarget;
+      if (card) card.classList.add("drag-over");
+    }
+
+    function onZoneDragLeave(event) {
+      const card = event.currentTarget;
+      if (card) card.classList.remove("drag-over");
+    }
+
+    async function onZoneDrop(event, zone) {
+      event.preventDefault();
+      const card = event.currentTarget;
+      if (card) card.classList.remove("drag-over");
+      const playerName = event.dataTransfer.getData("text/plain");
+      if (!playerName || !activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/move-player`, "POST", {
+          player_name: playerName,
+          zona: zone,
+          make_starter: true,
+        });
+        showAlert(res.message, "ok");
+        await refreshState(activeCareerId);
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    function renderStandings(c) {
+      const isBView = standingsLeague === "B";
+      document.getElementById("subTabSerieA").classList.toggle("active", !isBView);
+      document.getElementById("subTabSerieB").classList.toggle("active", isBView);
+
+      const rows = isBView ? (c.serie_b_standings || []) : (c.standings || []);
+      document.getElementById("standingsTitle").textContent = isBView
+        ? `Classifica Serie B ${c.season_label}`
+        : `Classifica Serie A ${c.season_label}`;
+
+      const tbody = document.getElementById("standingsBody");
+      tbody.innerHTML = rows
+        .map((r, idx) => {
+          const dr = r.gf - r.ga;
+          const drStr = dr > 0 ? `+${dr}` : `${dr}`;
+          const isUser = r.team === c.team_name;
+          return `
+            <tr class="${isUser ? "highlight-row" : ""}">
+              <td>${idx + 1}</td>
+              <td>${escapeHtml(r.team)} ${isUser ? "(Tu)" : ""}</td>
+              <td>${r.played}</td>
+              <td>${r.won}</td>
+              <td>${r.drawn}</td>
+              <td>${r.lost}</td>
+              <td>${r.gf}</td>
+              <td>${r.ga}</td>
+              <td>${drStr}</td>
+              <td><strong>${r.points}</strong></td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      document.getElementById("standingsLegend").textContent = isBView
+        ? "A fine stagione le prime 3 classificate in Serie B vengono promosse in Serie A (e le ultime 3 di Serie A retrocedono in Serie B)."
+        : "A fine stagione le ultime 3 classificate in Serie A retrocedono in Serie B (e le prime 3 di Serie B vengono promosse in Serie A).";
+    }
+
+    function renderCalendar(c) {
+      const tbody = document.getElementById("calendarBody");
+      const cal = c.calendar || [];
+      tbody.innerHTML = cal
+        .map((f) => {
+          const isNext = !f.result && f.giornata === c.played + 1;
+          const resBadge = f.result
+            ? `<span class="pill ${f.result.startsWith("V") ? "pill-facile" : f.result.startsWith("P") ? "pill-difficile" : "pill-chiuso"}">${escapeHtml(f.result)}</span>`
+            : `<span style="color: var(--muted);">Da giocare</span>`;
+          return `
+            <tr class="${isNext ? "next-fixture-row" : ""}">
+              <td>Giornata ${f.giornata}</td>
+              <td>${f.is_home ? "Casa" : "Trasferta"}</td>
+              <td><strong>${escapeHtml(f.opponent)}</strong></td>
+              <td>${escapeHtml(f.stadium || "")}</td>
+              <td>${resBadge}</td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
     function renderCupAndSupercoppa(c) {
@@ -931,643 +1197,316 @@
       const scBox = document.getElementById("supercoppaBox");
       if (sc.played) {
         scBox.innerHTML = `
-          <div style="font-size: 0.82rem; font-weight: 800; color: #b45309; text-transform: uppercase;">
-            ⚡ Supercoppa Italiana · Dicembre (15ª Giornata) — Giocata
-          </div>
-          <div class="score-line">${escapeHtml(sc.home)} ${sc.home_goals} – ${sc.away_goals} ${escapeHtml(sc.away)}</div>
-          <div style="font-size: 0.9rem; font-weight: 700; color: #14532d;">🏆 Vincitore: ${escapeHtml(sc.winner)}</div>
-          <div style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">${escapeHtml(sc.note || "")}</div>
+          <div style="font-size: 0.8rem; font-weight: 800; color: #b45309;">SUPERCOPPA ITALIANA · GIOCATA A DICEMBRE (GIORNATA ${sc.matchday || 15})</div>
+          <div class="score-line">${escapeHtml(sc.home)} ${sc.home_goals} - ${sc.away_goals} ${escapeHtml(sc.away)}</div>
+          <div style="font-size: 0.88rem;"><strong>Vincitore:</strong> ${escapeHtml(sc.winner)} · ${escapeHtml(sc.note || "")}</div>
         `;
       } else {
-        const sortedSt = c.standings || [];
-        const leader = sortedSt[0] ? sortedSt[0].team : c.team_name;
-        const bracket = c.cup_bracket || {};
-        const cupWin = bracket.winner;
-        const cupRun = bracket.runner_up;
-        let previewTeams = "";
-        if (cupWin && cupWin !== leader) {
-          previewTeams = `Qualificate attuali: <strong>${escapeHtml(leader)}</strong> (Campionato) vs <strong>${escapeHtml(cupWin)}</strong> (Coppa Italia).`;
-        } else if (cupWin && cupWin === leader) {
-          const fin = (cupRun && cupRun !== leader) ? cupRun : (sortedSt[1] ? sortedSt[1].team : "Finalista Coppa");
-          previewTeams = `<strong>${escapeHtml(leader)}</strong> domina entrambi i fronti: entra la finalista di Coppa Italia <strong>${escapeHtml(fin)}</strong>.`;
-        } else {
-          previewTeams = `Si disputa a <strong>Dicembre (15ª giornata)</strong> tra Campione d'Italia (attualmente <strong>${escapeHtml(leader)}</strong>) e Vincitore Coppa Italia (o finalista in caso di doppietta).`;
-        }
         scBox.innerHTML = `
-          <div style="font-size: 0.82rem; font-weight: 800; color: #b45309; text-transform: uppercase;">
-            ⚡ Supercoppa Italiana · Dicembre (15ª Giornata)
-          </div>
-          <div style="font-size: 0.94rem; margin-top: 6px; color: var(--ink);">${previewTeams}</div>
+          <div style="font-size: 0.8rem; font-weight: 800; color: #b45309;">SUPERCOPPA ITALIANA · IN PROGRAMMA A DICEMBRE (GIORNATA ${sc.matchday || 15})</div>
+          <p style="margin: 6px 0 0; font-size: 0.9rem;">
+            Si disputa automaticamente alla 15ª giornata tra la capolista del campionato e la vincitrice della Coppa Italia (o la finalista in caso di doppietta).
+          </p>
         `;
       }
 
       const bracket = c.cup_bracket || { ottavi: [], quarti: [], semifinali: [], finale: {} };
-      const grid = document.getElementById("cupBracketGrid");
-      grid.innerHTML = "";
-
-      const renderTie = (m) => {
-        const h = m.home || "Da definire";
-        const a = m.away || "Da definire";
-        const hasUser = h === c.team_name || a === c.team_name;
-        const score = m.played ? `<strong>${m.home_goals} - ${m.away_goals}</strong>` : `<span style="color:var(--muted);">vs</span>`;
-        const winLine = m.winner
-          ? `<div style="margin-top:4px;font-size:0.78rem;color:#15803d;">✔ ${escapeHtml(m.winner)}</div>`
-          : "";
-        return `
-          <div class="bracket-match ${hasUser ? "user-tie" : ""}">
-            <div>${escapeHtml(h)} ${score} ${escapeHtml(a)}</div>
-            ${winLine}
-          </div>
-        `;
-      };
-
       const rounds = [
-        { title: "Ottavi (6ª G)", items: bracket.ottavi || [] },
-        { title: "Quarti (12ª G)", items: bracket.quarti || [] },
-        { title: "Semifinali (18ª G)", items: bracket.semifinali || [] },
-        { title: "Finale (26ª G)", items: bracket.finale ? [bracket.finale] : [] },
+        { title: "Ottavi di Finale", matches: bracket.ottavi || [] },
+        { title: "Quarti di Finale", matches: bracket.quarti || [] },
+        { title: "Semifinali", matches: bracket.semifinali || [] },
+        { title: "Finale", matches: bracket.finale && (bracket.finale.home || bracket.finale.played) ? [bracket.finale] : [] },
       ];
 
-      rounds.forEach(r => {
-        const col = document.createElement("div");
-        col.className = "bracket-round";
-        col.innerHTML = `<h4>${escapeHtml(r.title)}</h4>${r.items.map(renderTie).join("")}`;
-        grid.appendChild(col);
-      });
-    }
-
-    function renderTrophyCabinet(c) {
-      const grid = document.getElementById("trophyCabinetGrid");
-      const trophies = c.trophy_cabinet || [];
-      if (trophies.length === 0) {
-        grid.innerHTML = `<p style="color: var(--muted);">Ancora nessun trofeo in bacheca: conquista Scudetto, Coppa Italia, Supercoppa o Promozione!</p>`;
-        return;
-      }
-      grid.innerHTML = trophies.map(t => `
-        <div class="trophy-card">
-          <div style="font-size: 1.05rem; font-weight: 900; color: #92400e;">🏆 ${escapeHtml(t.title)}</div>
-          <div style="font-size: 0.85rem; font-weight: 700; color: #b45309; margin-top: 2px;">Stagione ${escapeHtml(t.season)}</div>
-          <div style="font-size: 0.82rem; color: var(--ink); margin-top: 6px;">${escapeHtml(t.detail || "")}</div>
-        </div>
-      `).join("");
-    }
-
-    function renderInjuriesTab(c) {
-      const myBody = document.getElementById("myInjuriesBody");
-      const myInj = (c.squad || []).filter(p => (p.injured_days || 0) > 0);
-      if (myInj.length === 0) {
-        myBody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Nessun infortunato nella tua rosa al momento.</td></tr>`;
-      } else {
-        myBody.innerHTML = myInj.map(p => `
-          <tr>
-            <td><strong>${escapeHtml(p.nome)}</strong></td>
-            <td><span class="ruolo-badge ${p.ruolo}">${p.ruolo}</span></td>
-            <td>${p.overall}</td>
-            <td><span class="pill pill-chiuso">🏥 ${p.injured_days} giorn.</span></td>
-          </tr>
-        `).join("");
-      }
-
-      const lgBody = document.getElementById("leagueInjuriesBody");
-      const lgInj = c.league_injuries || [];
-      if (lgInj.length === 0) {
-        lgBody.innerHTML = `<tr><td colspan="4" style="color: var(--muted);">Nessun infortunio attivo sulle altre squadre in questa giornata.</td></tr>`;
-      } else {
-        lgBody.innerHTML = lgInj.map(item => `
-          <tr>
-            <td><strong>${escapeHtml(item.team)}</strong></td>
-            <td>${escapeHtml(item.nome)}</td>
-            <td><span class="ruolo-badge ${item.ruolo}">${item.ruolo}</span></td>
-            <td><span class="pill pill-chiuso">🏥 ${item.days} giorn.</span></td>
-          </tr>
-        `).join("");
-      }
-    }
-
-    function renderActiveCareer(c) {
-      document.getElementById("activeTitle").textContent = `${c.career_name} — ${c.team_name} (${c.stadium})`;
-      document.getElementById("activeMeta").textContent =
-        `Difficoltà: ${c.difficulty.toUpperCase()} · Stagione: ${c.season_label} · Giornata: ${c.played}/38 · ${c.finestra_mercato}`;
-
-      if (c.objective) {
-        document.getElementById("objectiveLine").textContent =
-          `Obiettivo Dirigenza: ${c.objective.label} (Premio fine stagione: +€${Number(c.objective.bonus).toFixed(1)}M)`;
-      }
-
-      document.getElementById("cupStatusText").textContent = c.cup_status || "In corsa";
-      const formEl = document.getElementById("recentFormDots");
-      if (c.recent_form && c.recent_form.length > 0) {
-        formEl.innerHTML = c.recent_form
-          .map(ch => `<span class="form-dot dot-${escapeHtml(ch)}">${escapeHtml(ch)}</span>`)
-          .join("");
-      } else {
-        formEl.innerHTML = `<span style="color:var(--muted);">Nessuna gara giocata</span>`;
-      }
-
-      document.getElementById("activeBudgetPill").textContent = `Budget: €${Number(c.budget_mln).toFixed(1)}M`;
-      document.getElementById("moralePill").textContent = `Morale: ${c.morale}`;
-      document.getElementById("standingsSeason").textContent = c.season_label;
-      document.getElementById("trainBtn").disabled = !c.can_train;
-
-      const isMarketOpen = c.market_open !== false;
-      const marketBadge = document.getElementById("marketWindowBadge");
-      marketBadge.textContent = isMarketOpen ? `APERTO · ${c.finestra_mercato}` : `CHIUSO · ${c.finestra_mercato}`;
-      marketBadge.className = `pill ${isMarketOpen ? "pill-facile" : "pill-chiuso"}`;
-
-      const playBtn = document.getElementById("playMatchBtn");
-      const simRestBtn = document.getElementById("simRestBtn");
-      const nextSeasonBtn = document.getElementById("nextSeasonBtn");
-      if (c.played >= 38) {
-        playBtn.style.display = "none";
-        simRestBtn.style.display = "none";
-        nextSeasonBtn.style.display = "inline-block";
-      } else {
-        playBtn.style.display = "inline-block";
-        simRestBtn.style.display = "inline-block";
-        nextSeasonBtn.style.display = "none";
-      }
-
-      const matchBox = document.getElementById("lastMatchBox");
-      if (c.last_match) {
-        const m = c.last_match;
-        const hScorers = (m.scorers_home || []).map(s => `${s.nome} (${s.minuto}')`).join(", ");
-        const aScorers = (m.scorers_away || []).map(s => `${s.nome} (${s.minuto}')`).join(", ");
-        matchBox.style.display = "block";
-        matchBox.innerHTML = `
-          <div style="font-size: 0.85rem; font-weight: 700; color: #0369a1;">
-            ULTIMA PARTITA · STAGIONE ${escapeHtml(m.season)} · GIORNATA ${m.giornata} · ${escapeHtml(m.stadium || "")}
+      document.getElementById("cupBracketContainer").innerHTML = rounds
+        .map((r) => `
+          <div class="bracket-round">
+            <h4>${r.title}</h4>
+            ${
+              r.matches.length
+                ? r.matches.map((m) => {
+                    const isUserTie = m.home === c.team_name || m.away === c.team_name;
+                    const scoreText = m.played ? `${m.home_goals} - ${m.away_goals}` : "vs";
+                    return `
+                      <div class="bracket-match ${isUserTie ? "user-tie" : ""}">
+                        <div>${escapeHtml(m.home || "Da definire")}</div>
+                        <div style="color: #0369a1; margin: 2px 0;">${scoreText}</div>
+                        <div>${escapeHtml(m.away || "Da definire")}</div>
+                      </div>
+                    `;
+                  }).join("")
+                : `<div style="font-size: 0.82rem; color: var(--muted);">In attesa del turno precedente</div>`
+            }
           </div>
-          <div class="score-line">${escapeHtml(m.home_team)} ${m.home_goals} – ${m.away_goals} ${escapeHtml(m.away_team)}</div>
-          <div style="font-size: 0.88rem; color: var(--muted);">
-            ${hScorers ? `<strong>${escapeHtml(m.home_team)}:</strong> ${escapeHtml(hScorers)}` : ""}
-            ${hScorers && aScorers ? " · " : ""}
-            ${aScorers ? `<strong>${escapeHtml(m.away_team)}:</strong> ${escapeHtml(aScorers)}` : ""}
-          </div>
-          ${m.cards_note ? `<div style="margin-top: 6px; font-weight: 700; color: #334155;">${escapeHtml(m.cards_note)}</div>` : ""}
-          ${m.injury_note ? `<div style="margin-top: 4px; font-weight: 700; color: #b91c1c;">🏥 ${escapeHtml(m.injury_note)}</div>` : ""}
-          ${m.cup_note ? `<div style="margin-top: 4px; font-weight: 700; color: #b45309;">🏆 ${escapeHtml(m.cup_note)}</div>` : ""}
-          ${m.supercoppa_note ? `<div style="margin-top: 4px; font-weight: 700; color: #0369a1;">⚡ ${escapeHtml(m.supercoppa_note)}</div>` : ""}
-        `;
-      } else {
-        matchBox.style.display = "none";
-      }
+        `)
+        .join("");
 
-      renderCupAndSupercoppa(c);
-      renderTrophyCabinet(c);
-      renderInjuriesTab(c);
-
-      const stBody = document.getElementById("standingsBody");
-      stBody.innerHTML = "";
-      const standingsA = c.standings || [];
-      standingsA.forEach((row, idx) => {
-        const tr = document.createElement("tr");
-        if (row.team === c.team_name) tr.className = "highlight-row";
-        const isRelegation = idx >= standingsA.length - 3;
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${escapeHtml(row.team)} ${isRelegation ? `<span class="pill pill-chiuso" style="font-size:0.7rem;">RET</span>` : ""}</td>
-          <td>${row.played}</td>
-          <td>${row.won}</td>
-          <td>${row.drawn}</td>
-          <td>${row.lost}</td>
-          <td>${row.gf}:${row.ga}</td>
-          <td><strong>${row.points}</strong></td>
-        `;
-        stBody.appendChild(tr);
-      });
-
-      const bBody = document.getElementById("serieBBody");
-      bBody.innerHTML = "";
-      const standingsB = c.serie_b_standings || [];
-      standingsB.forEach((row, idx) => {
-        const tr = document.createElement("tr");
-        if (row.team === c.team_name) tr.className = "highlight-row";
-        const isPromo = idx < 3;
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td>${escapeHtml(row.team)} ${isPromo ? `<span class="pill pill-facile" style="font-size:0.7rem;">PRO</span>` : ""}</td>
-          <td>${row.played}</td>
-          <td>${row.won}</td>
-          <td>${row.drawn}</td>
-          <td>${row.lost}</td>
-          <td>${row.gf}:${row.ga}</td>
-          <td><strong>${row.points}</strong></td>
-        `;
-        bBody.appendChild(tr);
-      });
-
-      const calBody = document.getElementById("calendarBody");
-      calBody.innerHTML = "";
-      const nextG = c.played + 1;
-      (c.calendar || []).forEach(f => {
-        const tr = document.createElement("tr");
-        if (f.giornata === nextG) tr.className = "next-fixture-row";
-        const matchLabel = f.is_home
-          ? `<strong>${escapeHtml(c.team_name)}</strong> vs ${escapeHtml(f.opponent)}`
-          : `${escapeHtml(f.opponent)} vs <strong>${escapeHtml(c.team_name)}</strong>`;
-        tr.innerHTML = `
-          <td>${f.giornata}ª</td>
-          <td>${matchLabel}</td>
-          <td style="color: var(--muted); font-size: 0.82rem;">${escapeHtml(f.stadium)}</td>
-          <td>${f.result ? `<strong>${escapeHtml(f.result)}</strong>` : (f.giornata === nextG ? `<span class="pill pill-medio">Prossima</span>` : `<span style="color:var(--muted);">—</span>`)}</td>
-        `;
-        calBody.appendChild(tr);
-      });
-
-      const fmtWrap = document.getElementById("formationButtons");
-      fmtWrap.innerHTML = "";
-      const formations = appState.formations || {};
-      Object.keys(formations).forEach(fmt => {
-        const btn = document.createElement("button");
-        btn.className = `fmt-btn ${c.formation === fmt ? "active" : ""}`;
-        btn.textContent = fmt;
-        btn.onclick = () => setFormation(fmt);
-        fmtWrap.appendChild(btn);
-      });
-      const currentFmtInfo = formations[c.formation];
-      document.getElementById("formationDesc").textContent = currentFmtInfo ? currentFmtInfo.desc : "";
-
-      const cnt = { POR: 0, DIF: 0, CEN: 0, ATT: 0 };
-      const byZone = { POR: [], TD: [], DC: [], TS: [], CEN: [], AD: [], AS: [], ATT: [] };
-      const starterByRole = { POR: [], DIF: [], CEN: [], ATT: [] };
-      let startersCnt = 0;
-
-      c.squad.forEach(p => {
-        if (cnt[p.ruolo] !== undefined) cnt[p.ruolo]++;
-        const z = byZone[p.zona] ? p.zona : (p.ruolo === "DIF" ? "DC" : p.ruolo);
-        byZone[z].push(p);
-        if (p.starter && (p.injured_days || 0) <= 0) {
-          startersCnt++;
-          if (starterByRole[p.ruolo]) starterByRole[p.ruolo].push(p);
-        }
-      });
-
-      document.getElementById("squadRoleCounts").textContent =
-        `In rosa: ${cnt.POR} POR · ${cnt.DIF} DIF · ${cnt.CEN} CEN · ${cnt.ATT} ATT`;
-      document.getElementById("startersCountText").textContent = `${startersCnt}/11`;
-
-      const warnEl = document.getElementById("formationWarning");
-      if (currentFmtInfo) {
-        const missing = [];
-        ["POR", "DIF", "CEN", "ATT"].forEach(r => {
-          if (starterByRole[r].length < currentFmtInfo[r]) {
-            missing.push(`${currentFmtInfo[r] - starterByRole[r].length} ${r}`);
-          }
-        });
-        warnEl.textContent = missing.length > 0
-          ? `⚠️ Attenzione: per il ${c.formation} ti mancano tra i titolari: ${missing.join(", ")} (penalità resa in campo).`
-          : `✅ Schieramento ottimale per il ${c.formation}!`;
-        warnEl.style.color = missing.length > 0 ? "#b45309" : "#15803d";
-      }
-
-      const zoneLabels = {
-        POR: "Portiere (POR)",
-        TD: "Terzino Dx (TD)",
-        DC: "Dif. Centrale (DC)",
-        TS: "Terzino Sx (TS)",
-        CEN: "Centrocampo (CEN)",
-        AD: "Ala Dx (AD)",
-        AS: "Ala Sx (AS)",
-        ATT: "Attacco (ATT)",
-      };
-
-      const pitchEl = document.getElementById("pitchPreview");
-      pitchEl.innerHTML = Object.keys(zoneLabels).map(z => {
-        const listHtml = byZone[z].length > 0
-          ? byZone[z].map(pl => `
-              <div class="zone-chip" draggable="true" ondragstart="onDragPlayerStart(event, '${escapeJs(pl.nome)}')">
-                <span>${pl.starter ? "★ " : ""}${escapeHtml(pl.nome)} (${pl.ruolo}·${pl.overall})</span>
-              </div>
-            `).join("")
-          : `<div style="opacity:0.75;">Trascina qui</div>`;
-        return `
-          <div
-            class="pitch-zone-card"
-            ondragover="onDragZoneOver(event)"
-            ondragleave="onDragZoneLeave(event)"
-            ondrop="onDropPlayerInZone(event, '${z}')"
-          >
-            <strong>${escapeHtml(zoneLabels[z])}</strong>
-            ${listHtml}
-          </div>
-        `;
-      }).join("");
-
-      const sqBody = document.getElementById("squadBody");
-      sqBody.innerHTML = "";
-      c.squad.forEach(p => {
-        const stam = p.stamina !== undefined ? p.stamina : 100;
-        const inj = p.injured_days || 0;
-        const stamColor = stam >= 75 ? "#16a34a" : (stam >= 55 ? "#f59e0b" : "#ef4444");
-        const condHtml = inj > 0
-          ? `<span class="pill pill-chiuso">🏥 Out ${inj}G</span>`
-          : `<span class="stamina-bar"><span class="stamina-fill" style="width:${stam}%;background:${stamColor};"></span></span><strong>${stam}%</strong>`;
-
-        const tr = document.createElement("tr");
-        tr.draggable = inj <= 0;
-        tr.ondragstart = (ev) => onDragPlayerStart(ev, p.nome);
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(p.nome)}</strong></td>
-          <td><span class="ruolo-badge ${p.ruolo}">${p.ruolo}</span></td>
-          <td><span class="pill pill-medio">${escapeHtml(p.zona || p.ruolo)}</span></td>
-          <td>${p.overall}</td>
-          <td>${condHtml}</td>
-          <td>€${Number(p.valore).toFixed(1)}M</td>
-          <td>
-            <button
-              class="${p.starter ? "btn-green" : "btn-light"}"
-              style="border: 1px solid #cbd5e1; padding: 5px 10px; font-size: 0.78rem;"
-              ${inj > 0 ? "disabled" : ""}
-              onclick="toggleStarter('${escapeJs(p.nome)}')"
-            >
-              ${inj > 0 ? "Infortunato" : (p.starter ? "★ Titolare" : "Panchina")}
-            </button>
-          </td>
-          <td>
-            <button class="btn-red" style="padding: 5px 10px; font-size: 0.78rem;" ${!isMarketOpen ? "disabled" : ""} onclick="transferPlayer('sell', '${escapeJs(p.nome)}')">
-              Cedi
-            </button>
-          </td>
-        `;
-        sqBody.appendChild(tr);
-      });
-
-      renderMarketTable();
-
-      const scorersSection = document.getElementById("scorersSection");
-      const scorersBody = document.getElementById("scorersBody");
-      const entries = Object.entries(c.scorers_tally || {}).sort((a, b) => b[1] - a[1]);
-      if (entries.length > 0) {
-        scorersSection.style.display = "block";
-        scorersBody.innerHTML = "";
-        entries.slice(0, 10).forEach(([playerName, goals]) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `<td><strong>${escapeHtml(playerName)}</strong></td><td>${goals} gol</td>`;
-          scorersBody.appendChild(tr);
-        });
-      } else {
-        scorersSection.style.display = "none";
-      }
-
-      const histSection = document.getElementById("historySection");
-      const histBody = document.getElementById("historyBody");
-      if (c.history && c.history.length > 0) {
-        histSection.style.display = "block";
-        histBody.innerHTML = "";
-        c.history.forEach(h => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td><strong>${escapeHtml(h.season)}</strong></td>
-            <td>${h.position}° posto</td>
-            <td><strong>${h.points}</strong> pt</td>
-            <td>${escapeHtml(h.cup || "—")} · ${h.objective_met ? "Obiettivo OK" : "Obiettivo No"}</td>
-          `;
-          histBody.appendChild(tr);
-        });
-      } else {
-        histSection.style.display = "none";
-      }
+      const injList = c.league_injuries || [];
+      document.getElementById("leagueInjuriesBox").innerHTML = injList.length
+        ? `<table><thead><tr><th>Squadra</th><th>Giocatore</th><th>Ruolo</th><th>Giornate Stop</th></tr></thead><tbody>${
+            injList.map((x) => `<tr><td>${escapeHtml(x.team)}</td><td>${escapeHtml(x.nome)}</td><td>${escapeHtml(x.ruolo)}</td><td>${x.days}</td></tr>`).join("")
+          }</tbody></table>`
+        : `<p style="color: var(--muted); font-size: 0.88rem;">Nessun infortunio registrato nelle altre squadre al momento.</p>`;
     }
 
-    function onDragPlayerStart(ev, playerName) {
-      draggedPlayerName = playerName;
-      if (ev.dataTransfer) {
-        ev.dataTransfer.effectAllowed = "move";
-        ev.dataTransfer.setData("text/plain", playerName);
-      }
-    }
-
-    function onDragZoneOver(ev) {
-      ev.preventDefault();
-      const card = ev.currentTarget;
-      if (card) card.classList.add("drag-over");
-    }
-
-    function onDragZoneLeave(ev) {
-      const card = ev.currentTarget;
-      if (card) card.classList.remove("drag-over");
-    }
-
-    async function onDropPlayerInZone(ev, zona) {
-      ev.preventDefault();
-      const card = ev.currentTarget;
-      if (card) card.classList.remove("drag-over");
-      const playerName = draggedPlayerName || (ev.dataTransfer && ev.dataTransfer.getData("text/plain"));
-      draggedPlayerName = null;
-      if (!selectedCareerId || !playerName) return;
-
-      const res = await fetch(`/api/careers/${selectedCareerId}/move-player`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_name: playerName, zona, make_starter: true }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Impossibile spostare il giocatore", "err");
-      showAlert(data.message);
-      await loadState();
-    }
-
-    function renderMarketTable() {
-      if (!appState) return;
-      const c = appState.careers.find(item => item.id === selectedCareerId);
+    function renderMarket(careerObj = null) {
+      const c = careerObj || appState.careers.find((item) => item.id === activeCareerId);
       if (!c) return;
 
-      const isMarketOpen = c.market_open !== false;
-      const query = (document.getElementById("marketSearchInput").value || "").trim().toLowerCase();
+      const winPill = document.getElementById("marketWindowPill");
+      winPill.textContent = `Finestra: ${c.finestra_mercato} · Sempre Aperto`;
+      winPill.className = "pill pill-facile";
+
+      const q = (document.getElementById("marketSearch").value || "").trim().toLowerCase();
       const roleFilter = document.getElementById("marketRoleFilter").value;
       const maxPrice = parseFloat(document.getElementById("marketMaxPrice").value || "999");
 
-      const mkBody = document.getElementById("marketBody");
-      mkBody.innerHTML = "";
+      const ownedNames = new Set(c.squad.map((p) => p.nome));
+      const pool = appState.market_pool || [];
 
-      const filtered = (appState.market_pool || []).filter(p => {
+      const filtered = pool.filter((p) => {
+        if (ownedNames.has(p.nome)) return false;
         if (roleFilter !== "ALL" && p.ruolo !== roleFilter) return false;
         if (Number(p.valore) > maxPrice) return false;
-        if (query) {
-          const hay = `${p.nome} ${p.club || ""}`.toLowerCase();
-          if (!hay.includes(query)) return false;
+        if (q) {
+          const hay = `${p.nome} ${p.club || ""} ${p.ruolo}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      if (filtered.length === 0) {
-        mkBody.innerHTML = `<tr><td colspan="6" style="color: var(--muted);">Nessun calciatore trovato con questi filtri.</td></tr>`;
-        return;
-      }
+      document.getElementById("marketCountInfo").textContent =
+        `Giocatori disponibili trovati: ${filtered.length} · Il tuo budget: €${Number(c.budget_mln).toFixed(1)}M`;
 
-      filtered.forEach(p => {
-        const owned = c.squad.some(s => s.nome === p.nome);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(p.nome)}</strong></td>
-          <td style="color: var(--muted); font-size: 0.82rem;">${escapeHtml(p.club || "")}</td>
-          <td><span class="ruolo-badge ${p.ruolo}">${p.ruolo}</span></td>
-          <td>${p.overall}</td>
-          <td>€${Number(p.valore).toFixed(1)}M</td>
-          <td>
-            ${owned
-              ? `<span class="pill pill-facile">In rosa</span>`
-              : `<button class="btn-green" style="padding: 5px 10px; font-size: 0.8rem;" ${!isMarketOpen ? "disabled" : ""} onclick="transferPlayer('buy', '${escapeJs(p.nome)}')">Compra</button>`
-            }
-          </td>
-        `;
-        mkBody.appendChild(tr);
-      });
+      const tbody = document.getElementById("marketBody");
+      tbody.innerHTML = filtered
+        .slice(0, 80)
+        .map((p) => {
+          const canAfford = Number(c.budget_mln) >= Number(p.valore);
+          return `
+            <tr>
+              <td><strong>${escapeHtml(p.nome)}</strong></td>
+              <td>${escapeHtml(p.club || "Svincolato")}</td>
+              <td><span class="ruolo-badge ${escapeHtml(p.ruolo)}">${escapeHtml(p.ruolo)}</span></td>
+              <td><strong>${p.overall}</strong></td>
+              <td>€${Number(p.valore).toFixed(1)}M</td>
+              <td>
+                <button class="btn-green" style="padding: 6px 12px; font-size: 0.8rem;"
+                        ${!canAfford ? "disabled" : ""}
+                        onclick="buyPlayer('${escapeJs(p.nome)}')">
+                  Acquista
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
     }
 
-    async function toggleStarter(playerName) {
-      if (!selectedCareerId) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/starter`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_name: playerName }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore titolari", "err");
-      showAlert(data.message);
-      await loadState();
-    }
+    function renderHistory(c) {
+      const cabinet = c.trophy_cabinet || [];
+      const trophyContainer = document.getElementById("trophyCabinetContainer");
+      trophyContainer.innerHTML = cabinet.length
+        ? cabinet.map((t) => `
+            <div class="trophy-card">
+              <div style="font-size: 1rem; font-weight: 800;">🏆 ${escapeHtml(t.title)}</div>
+              <div style="font-size: 0.84rem; color: #92400e; font-weight: 700; margin-top: 2px;">Stagione ${escapeHtml(t.season)}</div>
+              <div style="font-size: 0.84rem; color: #334155; margin-top: 6px;">${escapeHtml(t.detail || "")}</div>
+            </div>
+          `).join("")
+        : `<p style="color: var(--muted); font-size: 0.9rem;">Nessun trofeo ancora in bacheca. Vinci Scudetto, Coppa Italia, Supercoppa o conquista la Promozione!</p>`;
 
-    async function setFormation(formation) {
-      if (!selectedCareerId) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/formation`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ formation }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore cambio modulo", "err");
-      showAlert(data.message);
-      await loadState();
-    }
+      const tally = c.scorers_tally || {};
+      const entries = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+      document.getElementById("scorersBox").innerHTML = entries.length
+        ? `<ul style="margin: 0; padding-left: 20px;">${entries.map(([name, goals]) => `<li><strong>${escapeHtml(name)}</strong>: ${goals} gol</li>`).join("")}</ul>`
+        : `<p style="color: var(--muted); font-size: 0.88rem;">Nessun gol segnato finora in questa stagione.</p>`;
 
-    async function trainSquad() {
-      if (!selectedCareerId) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/train`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Impossibile avviare il ritiro", "err");
-      showAlert(data.message);
-      await loadState();
-    }
-
-    async function playMatch() {
-      if (!selectedCareerId) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/play`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore durante la simulazione", "err");
-      const m = data.last_match;
-      showAlert(`Giornata ${m.giornata}: ${m.home_team} ${m.home_goals} - ${m.away_goals} ${m.away_team}`);
-      await loadState();
-    }
-
-    async function simRestSeason() {
-      if (!selectedCareerId) return;
-      if (!confirm("Vuoi simulare tutte le partite rimanenti fino alla 38ª giornata?")) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/sim-rest`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore durante la simulazione", "err");
-      showAlert(data.message);
-      await loadState();
-    }
-
-    async function nextSeason() {
-      if (!selectedCareerId) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/next-season`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore passaggio stagione", "err");
-      showAlert(data.message);
-      await loadState();
-    }
-
-    async function transferPlayer(action, playerName) {
-      if (!selectedCareerId) return;
-      const res = await fetch(`/api/careers/${selectedCareerId}/transfer`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, player_name: playerName }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Operazione non riuscita", "err");
-      showAlert(data.message);
-      await loadState();
-    }
-
-    async function handleRegister() {
-      const username = document.getElementById("regUser").value;
-      const password = document.getElementById("regPass").value;
-      const res = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore di registrazione", "err");
-      showAlert(`Benvenuto, ${data.user.username}! Account creato.`);
-      await loadState();
+      const histBody = document.getElementById("historyBody");
+      const hist = c.history || [];
+      histBody.innerHTML = hist.length
+        ? hist.map((h) => `
+            <tr>
+              <td><strong>${escapeHtml(h.season)}</strong></td>
+              <td>${h.position}°</td>
+              <td><strong>${h.points}</strong></td>
+              <td>${h.won} / ${h.drawn} / ${h.lost}</td>
+              <td>${escapeHtml(h.cup || "—")}</td>
+              <td>${h.objective_met ? `<span class="pill pill-facile">Raggiunto</span>` : `<span class="pill pill-chiuso">Non raggiunto</span>`}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="color: var(--muted);">Nessuna stagione completata finora.</td></tr>`;
     }
 
     async function handleLogin() {
-      const username = document.getElementById("loginUser").value;
-      const password = document.getElementById("loginPass").value;
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore di accesso", "err");
-      showAlert(`Bentornato, ${data.user.username}!`);
-      await loadState();
+      clearAlert();
+      try {
+        await api("/api/auth/login", "POST", {
+          username: document.getElementById("loginUser").value.trim(),
+          password: document.getElementById("loginPass").value,
+        });
+        await refreshState();
+        showAlert("Accesso effettuato con successo!", "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function handleRegister() {
+      clearAlert();
+      try {
+        await api("/api/auth/register", "POST", {
+          username: document.getElementById("regUser").value.trim(),
+          password: document.getElementById("regPass").value,
+        });
+        await refreshState();
+        showAlert("Account creato! Ora puoi avviare la tua carriera.", "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
     }
 
     async function handleLogout() {
-      await fetch("/api/auth/logout", { method: "POST" });
-      selectedCareerId = null;
-      showAlert("Disconnesso.");
-      await loadState();
+      clearAlert();
+      await api("/api/auth/logout", "POST");
+      await refreshState();
     }
 
-    async function handleCreateCareer() {
-      const career_name = document.getElementById("careerName").value;
-      const team_name = document.getElementById("teamSelect").value;
-      const difficulty = document.getElementById("difficultySelect").value;
-      const formation = document.getElementById("initFormationSelect").value;
-      const res = await fetch("/api/careers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ career_name, team_name, difficulty, formation }),
-      });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Impossibile creare la carriera", "err");
-      document.getElementById("careerName").value = "";
-      selectedCareerId = data.id;
-      showAlert(data.message);
-      await loadState();
+    async function handleCreateCareer(leagueType) {
+      clearAlert();
+      const isB = leagueType === "B";
+      const careerName = document.getElementById(isB ? "careerNameB" : "careerNameA").value.trim();
+      const teamName = document.getElementById(isB ? "teamSelectB" : "teamSelectA").value;
+      const difficulty = document.getElementById(isB ? "difficultySelectB" : "difficultySelectA").value;
+      const formation = document.getElementById(isB ? "initFormationSelectB" : "initFormationSelectA").value;
+
+      try {
+        const res = await api("/api/careers", "POST", {
+          career_name: careerName,
+          team_name: teamName,
+          difficulty,
+          formation,
+        });
+        document.getElementById(isB ? "careerNameB" : "careerNameA").value = "";
+        standingsLeague = isB ? "B" : "A";
+        await refreshState(res.id);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
     }
 
-    async function deleteCareer(id) {
-      if (!confirm("Sei sicuro di voler eliminare definitivamente questa carriera?")) return;
-      const res = await fetch(`/api/careers/${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!res.ok) return showAlert(data.error || "Errore nell'eliminazione", "err");
-      if (selectedCareerId === id) selectedCareerId = null;
-      showAlert("Carriera eliminata.");
-      await loadState();
+    async function handleDeleteCareer(id) {
+      clearAlert();
+      try {
+        await api(`/api/careers/${id}`, "DELETE");
+        if (activeCareerId === id) activeCareerId = null;
+        await refreshState();
+        showAlert("Carriera eliminata.", "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function setFormation(fmt) {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/formation`, "POST", { formation: fmt });
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function toggleStarter(playerName) {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/starter`, "POST", { player_name: playerName });
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function trainSquad() {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/train`, "POST");
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function playMatch() {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        await api(`/api/careers/${activeCareerId}/play`, "POST");
+        await refreshState(activeCareerId);
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function simulateRestOfSeason() {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/sim-rest`, "POST");
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function startNextSeason() {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/next-season`, "POST");
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function buyPlayer(playerName) {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/transfer`, "POST", {
+          action: "buy",
+          player_name: playerName,
+        });
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function escapeJs(str) {
-      return String(str).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
 
-    loadState();
+    refreshState().catch((err) => showAlert(err.message, "err"));
   </script>
 </body>
 </html>
