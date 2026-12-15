@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panchina 2011 — Serie A 2011/12</title>
+  <title>Panchina 2011 — Serie A & B 2011/12</title>
   <link rel="manifest" href="/static/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
   <link rel="apple-touch-icon" href="/static/icon.svg" />
@@ -215,22 +215,6 @@
       border-color: var(--campo);
     }
 
-    .tactical-controls {
-      display: grid;
-      grid-template-columns: 2fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-      background: #ffffff;
-      border: 1px solid #bbf7d0;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 720px) {
-      .tactical-controls { grid-template-columns: 1fr; }
-    }
-
     .pitch-zones-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -248,30 +232,55 @@
 
     .pitch-zone-card {
       background: rgba(255, 255, 255, 0.14);
-      border: 1px dashed rgba(255, 255, 255, 0.45);
+      border: 2px dashed rgba(255, 255, 255, 0.5);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 0.82rem;
-      min-height: 82px;
+      min-height: 92px;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .pitch-zone-card.drag-over {
+      background: rgba(250, 204, 21, 0.35);
+      border-color: #fef08a;
+      transform: scale(1.01);
     }
 
     .pitch-zone-card strong {
       display: block;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       font-size: 0.78rem;
       letter-spacing: 0.4px;
       color: #fef08a;
     }
 
     .zone-chip {
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.55);
       border-radius: 8px;
-      padding: 4px 7px;
-      margin-bottom: 4px;
+      padding: 5px 8px;
+      margin-bottom: 5px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 4px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .zone-chip:active { cursor: grabbing; }
+
+    .trophy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .trophy-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 14px;
+      padding: 12px 14px;
     }
 
     .stamina-bar {
@@ -401,10 +410,10 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-badge">SA '11/12</div>
+      <div class="brand-badge">SA & SB '11/12</div>
       <div>
         <h1>Panchina 2011</h1>
-        <p>Gestionale Carriera Serie A 2011/12 · Tattica, Coppa, Supercoppa & Mercato</p>
+        <p>Serie A & B 2011/12 · Drag & Drop Tattico, Promozioni/Retrocessioni, Coppa, Supercoppa & Trofei</p>
       </div>
     </div>
     <div class="header-actions">
@@ -457,7 +466,7 @@
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <h2 style="margin: 0;">Menu Carriere (<span id="careerCount">0</span>/{{ max_careers }})</h2>
-            <span class="pill pill-medio">Base Storica: Serie A 2011/12</span>
+            <span class="pill pill-medio">Base Storica: Serie A & B 2011/12</span>
           </div>
           <div id="careersContainer" class="career-list" style="margin-top: 16px;"></div>
         </div>
@@ -533,8 +542,9 @@
         <div id="lastMatchBox" class="match-banner" style="display: none;"></div>
 
         <div class="nav-tabs">
-          <button id="tab-campo" class="tab-btn active" onclick="switchTab('campo')">📊 Classifica & Stats</button>
+          <button id="tab-campo" class="tab-btn active" onclick="switchTab('campo')">📊 Classifica A & B</button>
           <button id="tab-coppa" class="tab-btn" onclick="switchTab('coppa')">🏆 Coppa & Supercoppa</button>
+          <button id="tab-trofei" class="tab-btn" onclick="switchTab('trofei')">🥇 Bacheca Trofei</button>
           <button id="tab-infortunati" class="tab-btn" onclick="switchTab('infortunati')">🏥 Infortunati</button>
           <button id="tab-calendario" class="tab-btn" onclick="switchTab('calendario')">📅 Calendario (38G)</button>
           <button id="tab-rosa" class="tab-btn" onclick="switchTab('rosa')">👕 Rosa & Lavagna</button>
@@ -542,8 +552,8 @@
         </div>
 
         <div id="section-campo">
-          <h3>Classifica Serie A (<span id="standingsSeason"></span>)</h3>
-          <div style="max-height: 460px; overflow-y: auto;">
+          <h3>Classifica Serie A (<span id="standingsSeason"></span>) — Ultime 3 retrocedono in Serie B</h3>
+          <div style="max-height: 430px; overflow-y: auto;">
             <table>
               <thead>
                 <tr>
@@ -558,6 +568,25 @@
                 </tr>
               </thead>
               <tbody id="standingsBody"></tbody>
+            </table>
+          </div>
+
+          <h3>Classifica Serie B 2011/12 — Prime 3 promosse in Serie A</h3>
+          <div style="max-height: 300px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Squadra</th>
+                  <th>G</th>
+                  <th>V</th>
+                  <th>P</th>
+                  <th>S</th>
+                  <th>GF:GS</th>
+                  <th>Pt</th>
+                </tr>
+              </thead>
+              <tbody id="serieBBody"></tbody>
             </table>
           </div>
 
@@ -594,11 +623,19 @@
 
         <div id="section-coppa" style="display: none;">
           <div id="supercoppaBox" class="supercoppa-box"></div>
-          <h3>Tabellone Coppa Italia a Eliminazione Diretta</h3>
+          <h3>Tabellone Coppa Italia a Eliminazione Diretta (con club di Serie B)</h3>
           <p style="color: var(--muted); margin-top: 0; font-size: 0.88rem;">
             Turni simulati automaticamente alle giornate <strong>6ª</strong> (Ottavi), <strong>12ª</strong> (Quarti), <strong>18ª</strong> (Semifinali) e <strong>26ª</strong> (Finale).
           </p>
           <div id="cupBracketGrid" class="bracket-grid"></div>
+        </div>
+
+        <div id="section-trofei" style="display: none;">
+          <h3>🥇 Bacheca Trofei Vinti</h3>
+          <p style="color: var(--muted); margin-top: 0; font-size: 0.88rem;">
+            Tutti i trofei e le promozioni conquistati durante la tua carriera.
+          </p>
+          <div id="trophyCabinetGrid" class="trophy-grid"></div>
         </div>
 
         <div id="section-infortunati" style="display: none;">
@@ -617,10 +654,7 @@
             </table>
           </div>
 
-          <h3>🏥 Infortunati nel Campionato (Serie A 2011/12)</h3>
-          <p style="color: var(--muted); margin-top: 0; font-size: 0.86rem;">
-            Gli infortuni avvengono occasionalmente e si riducono automaticamente ogni giornata.
-          </p>
+          <h3>🏥 Infortunati nel Campionato (Serie A & B)</h3>
           <div style="max-height: 300px; overflow-y: auto;">
             <table>
               <thead>
@@ -656,38 +690,17 @@
         <div id="section-rosa" style="display: none;">
           <div class="formation-box">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-              <strong>Lavagna Tattica Interattiva — Scegli Formazione & Posiziona Giocatori:</strong>
+              <strong>Lavagna Tattica Drag & Drop — Trascina un giocatore (es. DC → TS) in qualsiasi zona del campo:</strong>
               <span id="squadRoleCounts" style="font-size: 0.85rem; color: var(--muted);"></span>
             </div>
             <div class="formation-buttons" id="formationButtons"></div>
             <div id="formationDesc" style="font-size: 0.88rem; color: var(--muted);"></div>
             <div id="formationWarning" style="font-size: 0.85rem; font-weight: 700; color: #b45309; margin-top: 6px;"></div>
 
-            <div class="tactical-controls">
-              <div>
-                <label for="movePlayerSelect" style="font-size:0.8rem; margin-bottom:4px;">Giocatore da spostare</label>
-                <select id="movePlayerSelect"></select>
-              </div>
-              <div>
-                <label for="moveZoneSelect" style="font-size:0.8rem; margin-bottom:4px;">Zona in campo (Terzini, Ali, ecc.)</label>
-                <select id="moveZoneSelect">
-                  <option value="POR">POR — Portiere</option>
-                  <option value="TD">TD — Terzino Destro</option>
-                  <option value="DC">DC — Difensore Centrale</option>
-                  <option value="TS">TS — Terzino Sinistro</option>
-                  <option value="CEN">CEN — Centrocampista</option>
-                  <option value="AD">AD — Ala Destra</option>
-                  <option value="AS">AS — Ala Sinistra</option>
-                  <option value="ATT">ATT — Punta / Attaccante</option>
-                </select>
-              </div>
-              <button type="button" class="btn-green" onclick="applyPlayerZoneMove()">Sposta in Campo</button>
-            </div>
-
             <div id="pitchPreview" class="pitch-zones-grid"></div>
           </div>
 
-          <h3>Tua Rosa (<span id="startersCountText">0/11</span> Titolari · Gestisci posizione, turn-over e cessioni)</h3>
+          <h3>Tua Rosa (<span id="startersCountText">0/11</span> Titolari · Trascina una riga su una zona o gestisci titolari/cessioni)</h3>
           <div style="max-height: 440px; overflow-y: auto;">
             <table>
               <thead>
@@ -709,14 +722,14 @@
 
         <div id="section-mercato" style="display: none;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <h3 style="margin-bottom:6px;">Calciomercato — Cerca & Acquista (Serie A & Grandi Campioni)</h3>
+            <h3 style="margin-bottom:6px;">Calciomercato — Cerca & Acquista (Serie A, Serie B & Grandi Campioni)</h3>
             <span id="marketWindowBadge" class="pill pill-facile"></span>
           </div>
           <div class="market-toolbar">
             <input
               id="marketSearchInput"
               type="text"
-              placeholder="Cerca nome o club (es. Pogba, Neymar, Balotelli, Quagliarella, Immobile...)"
+              placeholder="Cerca nome o club (es. Pogba, Neymar, Balotelli, Quagliarella, Immobile, Verratti...)"
               oninput="renderMarketTable()"
             />
             <select id="marketRoleFilter" onchange="renderMarketTable()">
@@ -758,6 +771,7 @@
     let selectedCareerId = null;
     let activeTab = "campo";
     let deferredInstallPrompt = null;
+    let draggedPlayerName = null;
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -810,7 +824,7 @@
 
     function switchTab(tabName) {
       activeTab = tabName;
-      ["campo", "coppa", "infortunati", "calendario", "rosa", "mercato"].forEach(t => {
+      ["campo", "coppa", "trofei", "infortunati", "calendario", "rosa", "mercato"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === tabName);
         document.getElementById(`section-${t}`).style.display = (t === tabName) ? "block" : "none";
       });
@@ -982,6 +996,22 @@
       });
     }
 
+    function renderTrophyCabinet(c) {
+      const grid = document.getElementById("trophyCabinetGrid");
+      const trophies = c.trophy_cabinet || [];
+      if (trophies.length === 0) {
+        grid.innerHTML = `<p style="color: var(--muted);">Ancora nessun trofeo in bacheca: conquista Scudetto, Coppa Italia, Supercoppa o Promozione!</p>`;
+        return;
+      }
+      grid.innerHTML = trophies.map(t => `
+        <div class="trophy-card">
+          <div style="font-size: 1.05rem; font-weight: 900; color: #92400e;">🏆 ${escapeHtml(t.title)}</div>
+          <div style="font-size: 0.85rem; font-weight: 700; color: #b45309; margin-top: 2px;">Stagione ${escapeHtml(t.season)}</div>
+          <div style="font-size: 0.82rem; color: var(--ink); margin-top: 6px;">${escapeHtml(t.detail || "")}</div>
+        </div>
+      `).join("");
+    }
+
     function renderInjuriesTab(c) {
       const myBody = document.getElementById("myInjuriesBody");
       const myInj = (c.squad || []).filter(p => (p.injured_days || 0) > 0);
@@ -1083,16 +1113,19 @@
       }
 
       renderCupAndSupercoppa(c);
+      renderTrophyCabinet(c);
       renderInjuriesTab(c);
 
       const stBody = document.getElementById("standingsBody");
       stBody.innerHTML = "";
-      (c.standings || []).forEach((row, idx) => {
+      const standingsA = c.standings || [];
+      standingsA.forEach((row, idx) => {
         const tr = document.createElement("tr");
         if (row.team === c.team_name) tr.className = "highlight-row";
+        const isRelegation = idx >= standingsA.length - 3;
         tr.innerHTML = `
           <td>${idx + 1}</td>
-          <td>${escapeHtml(row.team)}</td>
+          <td>${escapeHtml(row.team)} ${isRelegation ? `<span class="pill pill-chiuso" style="font-size:0.7rem;">RET</span>` : ""}</td>
           <td>${row.played}</td>
           <td>${row.won}</td>
           <td>${row.drawn}</td>
@@ -1101,6 +1134,26 @@
           <td><strong>${row.points}</strong></td>
         `;
         stBody.appendChild(tr);
+      });
+
+      const bBody = document.getElementById("serieBBody");
+      bBody.innerHTML = "";
+      const standingsB = c.serie_b_standings || [];
+      standingsB.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        if (row.team === c.team_name) tr.className = "highlight-row";
+        const isPromo = idx < 3;
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${escapeHtml(row.team)} ${isPromo ? `<span class="pill pill-facile" style="font-size:0.7rem;">PRO</span>` : ""}</td>
+          <td>${row.played}</td>
+          <td>${row.won}</td>
+          <td>${row.drawn}</td>
+          <td>${row.lost}</td>
+          <td>${row.gf}:${row.ga}</td>
+          <td><strong>${row.points}</strong></td>
+        `;
+        bBody.appendChild(tr);
       });
 
       const calBody = document.getElementById("calendarBody");
@@ -1133,19 +1186,6 @@
       });
       const currentFmtInfo = formations[c.formation];
       document.getElementById("formationDesc").textContent = currentFmtInfo ? currentFmtInfo.desc : "";
-
-      const moveSelect = document.getElementById("movePlayerSelect");
-      const prevPlayerVal = moveSelect.value;
-      moveSelect.innerHTML = "";
-      c.squad.forEach(p => {
-        const opt = document.createElement("option");
-        opt.value = p.nome;
-        opt.textContent = `${p.nome} (${p.ruolo} · Zona ${p.zona || p.ruolo})`;
-        moveSelect.appendChild(opt);
-      });
-      if (prevPlayerVal && c.squad.some(p => p.nome === prevPlayerVal)) {
-        moveSelect.value = prevPlayerVal;
-      }
 
       const cnt = { POR: 0, DIF: 0, CEN: 0, ATT: 0 };
       const byZone = { POR: [], TD: [], DC: [], TS: [], CEN: [], AD: [], AS: [], ATT: [] };
@@ -1195,12 +1235,22 @@
       pitchEl.innerHTML = Object.keys(zoneLabels).map(z => {
         const listHtml = byZone[z].length > 0
           ? byZone[z].map(pl => `
-              <div class="zone-chip">
-                <span>${pl.starter ? "★ " : ""}${escapeHtml(pl.nome)} (${pl.overall})</span>
+              <div class="zone-chip" draggable="true" ondragstart="onDragPlayerStart(event, '${escapeJs(pl.nome)}')">
+                <span>${pl.starter ? "★ " : ""}${escapeHtml(pl.nome)} (${pl.ruolo}·${pl.overall})</span>
               </div>
             `).join("")
-          : `<div style="opacity:0.75;">Vuota</div>`;
-        return `<div class="pitch-zone-card"><strong>${escapeHtml(zoneLabels[z])}</strong>${listHtml}</div>`;
+          : `<div style="opacity:0.75;">Trascina qui</div>`;
+        return `
+          <div
+            class="pitch-zone-card"
+            ondragover="onDragZoneOver(event)"
+            ondragleave="onDragZoneLeave(event)"
+            ondrop="onDropPlayerInZone(event, '${z}')"
+          >
+            <strong>${escapeHtml(zoneLabels[z])}</strong>
+            ${listHtml}
+          </div>
+        `;
       }).join("");
 
       const sqBody = document.getElementById("squadBody");
@@ -1214,6 +1264,8 @@
           : `<span class="stamina-bar"><span class="stamina-fill" style="width:${stam}%;background:${stamColor};"></span></span><strong>${stam}%</strong>`;
 
         const tr = document.createElement("tr");
+        tr.draggable = inj <= 0;
+        tr.ondragstart = (ev) => onDragPlayerStart(ev, p.nome);
         tr.innerHTML = `
           <td><strong>${escapeHtml(p.nome)}</strong></td>
           <td><span class="ruolo-badge ${p.ruolo}">${p.ruolo}</span></td>
@@ -1277,14 +1329,37 @@
       }
     }
 
-    async function applyPlayerZoneMove() {
-      if (!selectedCareerId) return;
-      const player_name = document.getElementById("movePlayerSelect").value;
-      const zona = document.getElementById("moveZoneSelect").value;
+    function onDragPlayerStart(ev, playerName) {
+      draggedPlayerName = playerName;
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", playerName);
+      }
+    }
+
+    function onDragZoneOver(ev) {
+      ev.preventDefault();
+      const card = ev.currentTarget;
+      if (card) card.classList.add("drag-over");
+    }
+
+    function onDragZoneLeave(ev) {
+      const card = ev.currentTarget;
+      if (card) card.classList.remove("drag-over");
+    }
+
+    async function onDropPlayerInZone(ev, zona) {
+      ev.preventDefault();
+      const card = ev.currentTarget;
+      if (card) card.classList.remove("drag-over");
+      const playerName = draggedPlayerName || (ev.dataTransfer && ev.dataTransfer.getData("text/plain"));
+      draggedPlayerName = null;
+      if (!selectedCareerId || !playerName) return;
+
       const res = await fetch(`/api/careers/${selectedCareerId}/move-player`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ player_name, zona, make_starter: true }),
+        body: JSON.stringify({ player_name: playerName, zona, make_starter: true }),
       });
       const data = await res.json();
       if (!res.ok) return showAlert(data.error || "Impossibile spostare il giocatore", "err");

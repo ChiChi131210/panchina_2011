@@ -92,6 +92,14 @@ STADIUMS = {
     "Lecce": "Stadio Via del Mare",
     "Novara": "Stadio Silvio Piola",
     "Cesena": "Stadio Dino Manuzzi",
+    "Torino": "Stadio Olimpico di Torino",
+    "Sampdoria": "Stadio Luigi Ferraris",
+    "Pescara": "Stadio Adriatico",
+    "Verona": "Stadio Marcantonio Bentegodi",
+    "Padova": "Stadio Euganeo",
+    "Brescia": "Stadio Mario Rigamonti",
+    "Varese": "Stadio Franco Ossola",
+    "Reggina": "Stadio Oreste Granillo",
 }
 
 TEAM_OBJECTIVES = {
@@ -393,6 +401,98 @@ SERIE_A_2011_12 = {
     },
 }
 
+SERIE_B_2011_12 = {
+    "Torino": {
+        "citta": "Torino",
+        "budget_base": 11.0,
+        "rosa": [
+            {"nome": "Ferdinando Coppola", "ruolo": "POR", "valore": 2.5, "overall": 75},
+            {"nome": "Angelo Ogbonna", "ruolo": "DIF", "valore": 11.0, "overall": 80},
+            {"nome": "Kamil Glik", "ruolo": "DIF", "valore": 5.5, "overall": 77},
+            {"nome": "Giuseppe Vives", "ruolo": "CEN", "valore": 3.0, "overall": 75},
+            {"nome": "Alessandro Sgrigna", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Mirco Antenucci", "ruolo": "ATT", "valore": 4.5, "overall": 76},
+            {"nome": "Rolando Bianchi", "ruolo": "ATT", "valore": 5.0, "overall": 77},
+        ],
+    },
+    "Sampdoria": {
+        "citta": "Genova",
+        "budget_base": 10.5,
+        "rosa": [
+            {"nome": "Sergio Romero", "ruolo": "POR", "valore": 7.5, "overall": 79},
+            {"nome": "Gaetano Berardi", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Daniele Gastaldello", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Angelo Palombo", "ruolo": "CEN", "valore": 6.5, "overall": 78},
+            {"nome": "Pedro Obiang", "ruolo": "CEN", "valore": 5.0, "overall": 76},
+            {"nome": "Nicola Pozzi", "ruolo": "ATT", "valore": 4.5, "overall": 76},
+            {"nome": "Massimo Maccarone", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+        ],
+    },
+    "Pescara": {
+        "citta": "Pescara",
+        "budget_base": 9.0,
+        "rosa": [
+            {"nome": "Mattia Perin", "ruolo": "POR", "valore": 6.5, "overall": 77},
+            {"nome": "Marco Capuano", "ruolo": "DIF", "valore": 3.5, "overall": 75},
+            {"nome": "Marco Verratti", "ruolo": "CEN", "valore": 8.0, "overall": 78},
+            {"nome": "Emmanuel Cascione", "ruolo": "CEN", "valore": 3.0, "overall": 75},
+            {"nome": "Lorenzo Insigne", "ruolo": "ATT", "valore": 7.5, "overall": 78},
+            {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 7.0, "overall": 78},
+        ],
+    },
+    "Verona": {
+        "citta": "Verona",
+        "budget_base": 8.0,
+        "rosa": [
+            {"nome": "Rafael", "ruolo": "POR", "valore": 2.5, "overall": 74},
+            {"nome": "Vangelis Moras", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Jorginho", "ruolo": "CEN", "valore": 6.0, "overall": 77},
+            {"nome": "Emil Hallfredsson", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Juanito Gomez", "ruolo": "ATT", "valore": 4.0, "overall": 76},
+        ],
+    },
+    "Padova": {
+        "citta": "Padova",
+        "budget_base": 7.5,
+        "rosa": [
+            {"nome": "Alessandro Iacobucci", "ruolo": "POR", "valore": 2.0, "overall": 73},
+            {"nome": "Trevisan", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Alessandro Cuffa", "ruolo": "CEN", "valore": 2.5, "overall": 74},
+            {"nome": "Daniele Cacia", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+        ],
+    },
+    "Brescia": {
+        "citta": "Brescia",
+        "budget_base": 7.5,
+        "rosa": [
+            {"nome": "Michele Arcari", "ruolo": "POR", "valore": 2.0, "overall": 73},
+            {"nome": "Marco Zambelli", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Filippo Salamon", "ruolo": "DIF", "valore": 4.0, "overall": 75},
+            {"nome": "Jonathas", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+        ],
+    },
+    "Varese": {
+        "citta": "Varese",
+        "budget_base": 7.0,
+        "rosa": [
+            {"nome": "Walter Bressan", "ruolo": "POR", "valore": 2.0, "overall": 73},
+            {"nome": "Marco Pisano", "ruolo": "DIF", "valore": 2.0, "overall": 73},
+            {"nome": "Giulio Ebagua", "ruolo": "ATT", "valore": 3.0, "overall": 74},
+            {"nome": "Gianpietro Zecchin", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+        ],
+    },
+    "Reggina": {
+        "citta": "Reggio Calabria",
+        "budget_base": 7.0,
+        "rosa": [
+            {"nome": "Pietro Marino", "ruolo": "POR", "valore": 2.0, "overall": 72},
+            {"nome": "Bruno Cirillo", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Emiliano Bonazzoli", "ruolo": "ATT", "valore": 2.5, "overall": 74},
+            {"nome": "Nicolas Viola", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+        ],
+    },
+}
+
 EXTRA_MARKET_PLAYERS = [
     {"nome": "Lionel Messi", "ruolo": "ATT", "valore": 45.0, "overall": 94, "club": "Barcellona / Estero"},
     {"nome": "Cristiano Ronaldo", "ruolo": "ATT", "valore": 44.0, "overall": 93, "club": "Real Madrid / Estero"},
@@ -402,7 +502,7 @@ EXTRA_MARKET_PLAYERS = [
     {"nome": "Paul Pogba", "ruolo": "CEN", "valore": 22.0, "overall": 86, "club": "Manchester Utd / Estero"},
     {"nome": "Mario Balotelli", "ruolo": "ATT", "valore": 24.0, "overall": 86, "club": "Manchester City / Estero"},
     {"nome": "Fabio Quagliarella", "ruolo": "ATT", "valore": 16.0, "overall": 84, "club": "Mercato Serie A"},
-    {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 15.0, "overall": 83, "club": "Pescara / Mercato"},
+    {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 15.0, "overall": 83, "club": "Pescara / Serie B"},
     {"nome": "Miralem Pjanic", "ruolo": "CEN", "valore": 18.0, "overall": 84, "club": "Roma / Estero"},
     {"nome": "Angel Di Maria", "ruolo": "ATT", "valore": 24.0, "overall": 85, "club": "Real Madrid / Estero"},
     {"nome": "Xavi Hernandez", "ruolo": "CEN", "valore": 32.0, "overall": 91, "club": "Barcellona / Estero"},
@@ -419,18 +519,15 @@ EXTRA_MARKET_PLAYERS = [
     {"nome": "Radamel Falcao", "ruolo": "ATT", "valore": 25.0, "overall": 85, "club": "Atletico Madrid / Estero"},
     {"nome": "Vincent Kompany", "ruolo": "DIF", "valore": 21.0, "overall": 85, "club": "Manchester City / Estero"},
     {"nome": "Gareth Bale", "ruolo": "CEN", "valore": 25.0, "overall": 85, "club": "Tottenham / Estero"},
-    {"nome": "David Pizarro", "ruolo": "CEN", "valore": 7.5, "overall": 80, "club": "Svincolato / Estero"},
-    {"nome": "Fernando Gago", "ruolo": "CEN", "valore": 8.0, "overall": 79, "club": "Svincolato / Estero"},
-    {"nome": "Fredy Guarin", "ruolo": "CEN", "valore": 11.0, "overall": 81, "club": "Porto / Mercato"},
-    {"nome": "Martin Caceres", "ruolo": "DIF", "valore": 7.5, "overall": 79, "club": "Siviglia / Mercato"},
-    {"nome": "Andrea Ranocchia", "ruolo": "DIF", "valore": 10.5, "overall": 79, "club": "Mercato Serie A"},
-    {"nome": "Marco Borriello", "ruolo": "ATT", "valore": 7.0, "overall": 78, "club": "Mercato Serie A"},
-    {"nome": "Simone Pepe", "ruolo": "CEN", "valore": 8.5, "overall": 79, "club": "Mercato Serie A"},
-    {"nome": "Emanuele Giaccherini", "ruolo": "CEN", "valore": 6.5, "overall": 77, "club": "Mercato Serie A"},
-    {"nome": "Matteo Darmian", "ruolo": "DIF", "valore": 4.5, "overall": 76, "club": "Torino / Mercato"},
-    {"nome": "Lorenzo Insigne", "ruolo": "ATT", "valore": 7.5, "overall": 77, "club": "Pescara / Mercato"},
-    {"nome": "Marco Verratti", "ruolo": "CEN", "valore": 8.0, "overall": 77, "club": "Pescara / Mercato"},
 ]
+
+
+def get_team_roster(team_name: str) -> list:
+    if team_name in SERIE_A_2011_12:
+        return SERIE_A_2011_12[team_name]["rosa"]
+    if team_name in SERIE_B_2011_12:
+        return SERIE_B_2011_12[team_name]["rosa"]
+    return []
 
 
 def build_full_market_catalog() -> list:
@@ -440,13 +537,14 @@ def build_full_market_catalog() -> list:
         if p["nome"] not in seen:
             seen.add(p["nome"])
             catalog.append(dict(p))
-    for team_name, info in SERIE_A_2011_12.items():
-        for p in info["rosa"]:
-            if p["nome"] not in seen:
-                seen.add(p["nome"])
-                item = dict(p)
-                item["club"] = team_name
-                catalog.append(item)
+    for pool_dict in (SERIE_A_2011_12, SERIE_B_2011_12):
+        for team_name, info in pool_dict.items():
+            for p in info["rosa"]:
+                if p["nome"] not in seen:
+                    seen.add(p["nome"])
+                    item = dict(p)
+                    item["club"] = team_name
+                    catalog.append(item)
     catalog.sort(key=lambda x: (-x["overall"], -x["valore"], x["nome"]))
     return catalog
 
@@ -503,11 +601,13 @@ def init_db():
                 goals_against INTEGER DEFAULT 0,
                 squad_json TEXT NOT NULL,
                 standings_json TEXT,
+                serie_b_standings_json TEXT,
                 last_match_json TEXT,
                 formation TEXT DEFAULT '4-4-2',
                 morale TEXT DEFAULT 'Carico',
                 calendar_json TEXT,
                 history_json TEXT,
+                trophy_cabinet_json TEXT,
                 scorers_json TEXT,
                 form_json TEXT,
                 cup_status TEXT DEFAULT 'In corsa',
@@ -523,6 +623,8 @@ def init_db():
             ("cup_bracket_json", "TEXT"),
             ("supercoppa_json", "TEXT"),
             ("league_injuries_json", "TEXT"),
+            ("serie_b_standings_json", "TEXT"),
+            ("trophy_cabinet_json", "TEXT"),
         ]:
             db.execute(f"ALTER TABLE careers ADD COLUMN IF NOT EXISTS {col_name} {col_def}")
     else:
@@ -556,11 +658,13 @@ def init_db():
                 goals_against INTEGER DEFAULT 0,
                 squad_json TEXT NOT NULL,
                 standings_json TEXT,
+                serie_b_standings_json TEXT,
                 last_match_json TEXT,
                 formation TEXT DEFAULT '4-4-2',
                 morale TEXT DEFAULT 'Carico',
                 calendar_json TEXT,
                 history_json TEXT,
+                trophy_cabinet_json TEXT,
                 scorers_json TEXT,
                 form_json TEXT,
                 cup_status TEXT DEFAULT 'In corsa',
@@ -576,11 +680,13 @@ def init_db():
         cols = [r["name"] for r in db.execute("PRAGMA table_info(careers)").fetchall()]
         for col_name, col_def in [
             ("standings_json", "TEXT"),
+            ("serie_b_standings_json", "TEXT"),
             ("last_match_json", "TEXT"),
             ("formation", "TEXT DEFAULT '4-4-2'"),
             ("morale", "TEXT DEFAULT 'Carico'"),
             ("calendar_json", "TEXT"),
             ("history_json", "TEXT"),
+            ("trophy_cabinet_json", "TEXT"),
             ("scorers_json", "TEXT"),
             ("form_json", "TEXT"),
             ("cup_status", "TEXT DEFAULT 'In corsa'"),
@@ -637,8 +743,12 @@ def current_user():
     return None
 
 
-def build_calendar(user_team: str) -> list:
-    opponents = [t for t in SERIE_A_2011_12 if t != user_team]
+def build_calendar(user_team: str, active_league: list | None = None) -> list:
+    if active_league:
+        pool_teams = [r["team"] for r in active_league]
+    else:
+        pool_teams = list(SERIE_A_2011_12.keys())
+    opponents = [t for t in pool_teams if t != user_team] or [t for t in SERIE_A_2011_12 if t != user_team]
     cal = []
     for g in range(1, TOTAL_MATCHDAYS + 1):
         opp = opponents[(g - 1) % len(opponents)]
@@ -647,17 +757,25 @@ def build_calendar(user_team: str) -> list:
             "giornata": g,
             "opponent": opp,
             "is_home": is_home,
-            "stadium": STADIUMS[user_team] if is_home else STADIUMS[opp],
+            "stadium": STADIUMS.get(user_team, "Stadio di Casa") if is_home else STADIUMS.get(opp, "Stadio Ospite"),
             "result": None,
         })
     return cal
 
 
 def build_cup_bracket(user_team: str) -> dict:
-    others = [t for t in SERIE_A_2011_12 if t != user_team]
-    random.shuffle(others)
-    selected_15 = others[:15]
-    all_16 = [user_team] + selected_15
+    serie_a_teams = [t for t in SERIE_A_2011_12 if t != user_team]
+    serie_b_teams = [t for t in SERIE_B_2011_12 if t != user_team]
+    random.shuffle(serie_a_teams)
+    random.shuffle(serie_b_teams)
+
+    # 16 squadre totali includendo squadre di Serie B
+    b_sample = serie_b_teams[:4]
+    a_sample = serie_a_teams[:11] if user_team not in SERIE_B_2011_12 else serie_a_teams[:12]
+    if user_team in SERIE_B_2011_12:
+        b_sample = serie_b_teams[:3]
+    pool_15 = (a_sample + b_sample)[:15]
+    all_16 = [user_team] + pool_15
     random.shuffle(all_16)
 
     ottavi = []
@@ -742,14 +860,23 @@ def team_strength(team_name: str, player_squad: list, is_user_team: bool, diffic
         bonus = DIFFICULTY_MULTIPLIERS.get(difficulty, DIFFICULTY_MULTIPLIERS["medio"])["ai_bonus"]
         fit = formation_fit_bonus(lineup, formation)
         return avg_ovr - bonus + fit
-    base_squad = SERIE_A_2011_12[team_name]["rosa"]
-    return sum(p["overall"] for p in base_squad) / len(base_squad)
+    base_squad = get_team_roster(team_name)
+    if base_squad:
+        return sum(p["overall"] for p in base_squad) / len(base_squad)
+    return 75.0
 
 
 def initial_standings() -> list:
     return [
         {"team": team, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
         for team in SERIE_A_2011_12
+    ]
+
+
+def initial_serie_b_standings() -> list:
+    return [
+        {"team": team, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
+        for team in SERIE_B_2011_12
     ]
 
 
@@ -794,12 +921,19 @@ def hydrate_career(row) -> dict:
     standings = json.loads(item["standings_json"]) if item.get("standings_json") else initial_standings()
     item["standings"] = sort_standings(standings)
     item.pop("standings_json", None)
+
+    b_standings = json.loads(item["serie_b_standings_json"]) if item.get("serie_b_standings_json") else initial_serie_b_standings()
+    item["serie_b_standings"] = sort_standings(b_standings)
+    item.pop("serie_b_standings_json", None)
+
     item["last_match"] = json.loads(item["last_match_json"]) if item.get("last_match_json") else None
     item.pop("last_match_json", None)
-    item["calendar"] = json.loads(item["calendar_json"]) if item.get("calendar_json") else build_calendar(item["team_name"])
+    item["calendar"] = json.loads(item["calendar_json"]) if item.get("calendar_json") else build_calendar(item["team_name"], item["standings"])
     item.pop("calendar_json", None)
     item["history"] = json.loads(item["history_json"]) if item.get("history_json") else []
     item.pop("history_json", None)
+    item["trophy_cabinet"] = json.loads(item["trophy_cabinet_json"]) if item.get("trophy_cabinet_json") else []
+    item.pop("trophy_cabinet_json", None)
     item["scorers_tally"] = json.loads(item["scorers_json"]) if item.get("scorers_json") else {}
     item.pop("scorers_json", None)
     item["recent_form"] = json.loads(item["form_json"]) if item.get("form_json") else []
@@ -829,7 +963,7 @@ def simulate_goal_scorers(team_name: str, goals: int, player_squad: list, is_use
         starters = [p for p in (available or player_squad) if p.get("starter")]
         pool = starters if starters else (available or player_squad)
     else:
-        pool = SERIE_A_2011_12[team_name]["rosa"]
+        pool = get_team_roster(team_name)
     att_or_cen = [p for p in pool if p["ruolo"] in ("ATT", "CEN")] or pool
     scorers = []
     for _ in range(goals):
@@ -846,7 +980,7 @@ def simulate_cards(team_name: str, player_squad: list, is_user_team: bool) -> di
         starters = [p for p in (available or player_squad) if p.get("starter")]
         pool = starters if starters else (available or player_squad)
     else:
-        pool = SERIE_A_2011_12[team_name]["rosa"]
+        pool = get_team_roster(team_name)
 
     yellows = []
     reds = []
@@ -898,6 +1032,17 @@ def sim_knockout_match(home: str, away: str, career: dict) -> dict:
     }
 
 
+def add_trophy(career: dict, title: str, season_label: str, detail: str):
+    cabinet = list(career.get("trophy_cabinet") or [])
+    if not any(t.get("title") == title and t.get("season") == season_label for t in cabinet):
+        cabinet.append({
+            "title": title,
+            "season": season_label,
+            "detail": detail,
+        })
+        career["trophy_cabinet"] = cabinet
+
+
 def advance_cup_round(career: dict) -> str | None:
     bracket = career.get("cup_bracket") or build_cup_bracket(career["team_name"])
     user_team = career["team_name"]
@@ -943,6 +1088,7 @@ def advance_cup_round(career: dict) -> str | None:
         if res["winner"] == user_team:
             career["cup_status"] = "Campione Coppa Italia 🏆"
             career["budget_mln"] = round(career["budget_mln"] + 4.5, 1)
+            add_trophy(career, "Coppa Italia", career["season_label"], f"Finale vinta {res['home_goals']}-{res['away_goals']} contro {res['runner_up']}")
             note = "Hai vinto la Finale di Coppa Italia (+€4.5M)!"
         elif res["runner_up"] == user_team:
             career["cup_status"] = "Finalista Coppa Italia"
@@ -1005,6 +1151,7 @@ def play_supercoppa_december(career: dict) -> str | None:
     user_team = career["team_name"]
     if res["winner"] == user_team:
         career["budget_mln"] = round(career["budget_mln"] + 2.5, 1)
+        add_trophy(career, "Supercoppa Italiana", career["season_label"], f"Vinta a Dicembre ({res['home_goals']}-{res['away_goals']})")
         return f"Supercoppa (Dicembre): {sc_home} {res['home_goals']}-{res['away_goals']} {sc_away} — Hai vinto il trofeo (+€2.5M)! ({sc_note})"
     if user_team in (sc_home, sc_away):
         return f"Supercoppa (Dicembre): {sc_home} {res['home_goals']}-{res['away_goals']} {sc_away} — Sconfitta in finale. ({sc_note})"
@@ -1018,21 +1165,30 @@ def step_single_matchday(career: dict):
     diff = career["difficulty"]
     formation = career["formation"]
 
-    # Recupero infortuni propria rosa
     for p in squad:
         if (p.get("injured_days") or 0) > 0:
             p["injured_days"] = max(0, int(p["injured_days"]) - 1)
 
-    # Recupero infortuni campionato (altre squadre)
     league_inj = []
     for item in (career.get("league_injuries") or []):
         days_left = int(item.get("days", 0)) - 1
         if days_left > 0:
             league_inj.append({**item, "days": days_left})
 
+    standings_map = {r["team"]: r for r in career["standings"]}
+    b_map = {r["team"]: r for r in career["serie_b_standings"]}
+
+    user_in_b = user_team in b_map
+    active_map = b_map if user_in_b else standings_map
+
     cal = career["calendar"]
     fixture = cal[next_giornata - 1]
     opponent = fixture["opponent"]
+    if opponent not in active_map:
+        others_b = [t for t in active_map if t != user_team]
+        opponent = random.choice(others_b) if others_b else user_team
+        fixture["opponent"] = opponent
+
     is_home = fixture["is_home"]
     home_team = user_team if is_home else opponent
     away_team = opponent if is_home else user_team
@@ -1044,10 +1200,10 @@ def step_single_matchday(career: dict):
     home_goals = max(0, int(round(random.gauss(1.35 + diff_score * 0.65, 1.05))))
     away_goals = max(0, int(round(random.gauss(1.15 - diff_score * 0.65, 1.0))))
 
-    standings_map = {r["team"]: r for r in career["standings"]}
-
-    def apply_result(t_name, gf, ga):
-        st = standings_map[t_name]
+    def apply_result(target_map, t_name, gf, ga):
+        if t_name not in target_map:
+            return
+        st = target_map[t_name]
         st["played"] += 1
         st["gf"] += gf
         st["ga"] += ga
@@ -1060,11 +1216,11 @@ def step_single_matchday(career: dict):
         else:
             st["lost"] += 1
 
-    apply_result(home_team, home_goals, away_goals)
-    apply_result(away_team, away_goals, home_goals)
+    apply_result(active_map, home_team, home_goals, away_goals)
+    apply_result(active_map, away_team, away_goals, home_goals)
 
-    all_teams = list(SERIE_A_2011_12.keys())
-    other_teams = [t for t in all_teams if t not in (home_team, away_team)]
+    active_teams = list(active_map.keys())
+    other_teams = [t for t in active_teams if t not in (home_team, away_team)]
     random.shuffle(other_teams)
     for i in range(0, len(other_teams) - 1, 2):
         t1, t2 = other_teams[i], other_teams[i + 1]
@@ -1073,8 +1229,22 @@ def step_single_matchday(career: dict):
         d_s = (st1 - st2) / 8.0
         g1 = max(0, int(round(random.gauss(1.3 + d_s * 0.6, 1.0))))
         g2 = max(0, int(round(random.gauss(1.15 - d_s * 0.6, 1.0))))
-        apply_result(t1, g1, g2)
-        apply_result(t2, g2, g1)
+        apply_result(active_map, t1, g1, g2)
+        apply_result(active_map, t2, g2, g1)
+
+    # Simula anche l'altro campionato (Serie B se utente è in A, o Serie A se utente è in B)
+    other_map = standings_map if user_in_b else b_map
+    other_list = list(other_map.keys())
+    random.shuffle(other_list)
+    for i in range(0, len(other_list) - 1, 2):
+        t1, t2 = other_list[i], other_list[i + 1]
+        s1 = team_strength(t1, squad, False, diff, formation) + 1.1
+        s2 = team_strength(t2, squad, False, diff, formation)
+        d_s = (s1 - s2) / 8.0
+        g1 = max(0, int(round(random.gauss(1.25 + d_s * 0.6, 0.95))))
+        g2 = max(0, int(round(random.gauss(1.1 - d_s * 0.6, 0.95))))
+        apply_result(other_map, t1, g1, g2)
+        apply_result(other_map, t2, g2, g1)
 
     user_goals = home_goals if is_home else away_goals
     opp_goals = away_goals if is_home else home_goals
@@ -1097,7 +1267,6 @@ def step_single_matchday(career: dict):
     recent_form.append(outcome)
     career["recent_form"] = recent_form[-5:]
 
-    # Infortunio occasionale propria rosa (~8%)
     injury_note = None
     if random.random() < 0.08:
         eligible_inj = [p for p in squad if (p.get("injured_days") or 0) <= 0]
@@ -1108,12 +1277,11 @@ def step_single_matchday(career: dict):
             injured_player["starter"] = False
             injury_note = f"{injured_player['nome']} infortunato: out per {days} giornata/e."
 
-    # Infortunio occasionale in campionato (~16% su altre squadre)
     if random.random() < 0.16:
-        rival_teams = [t for t in SERIE_A_2011_12 if t != user_team]
-        r_team = random.choice(rival_teams)
-        r_roster = SERIE_A_2011_12[r_team]["rosa"]
-        if r_roster:
+        rival_teams = [t for t in list(standings_map.keys()) + list(b_map.keys()) if t != user_team and get_team_roster(t)]
+        if rival_teams:
+            r_team = random.choice(rival_teams)
+            r_roster = get_team_roster(r_team)
             r_pl = random.choice(r_roster)
             if all(not (x["team"] == r_team and x["nome"] == r_pl["nome"]) for x in league_inj):
                 league_inj.append({
@@ -1124,7 +1292,6 @@ def step_single_matchday(career: dict):
                 })
     career["league_injuries"] = league_inj[:20]
 
-    # Cartellini gialli e rossi
     cards_home = simulate_cards(home_team, squad, home_team == user_team)
     cards_away = simulate_cards(away_team, squad, away_team == user_team)
     user_cards = cards_home if is_home else cards_away
@@ -1136,6 +1303,7 @@ def step_single_matchday(career: dict):
     cards_note = " · ".join(cards_parts) if cards_parts else None
 
     career["standings"] = sort_standings(list(standings_map.values()))
+    career["serie_b_standings"] = sort_standings(list(b_map.values()))
 
     cup_note = None
     if next_giornata in (6, 12, 18, 26):
@@ -1145,7 +1313,7 @@ def step_single_matchday(career: dict):
     if next_giornata == SUPERCOPPA_MATCHDAY:
         supercoppa_note = play_supercoppa_december(career)
 
-    user_st = standings_map[user_team]
+    user_st = active_map[user_team]
     finestra = career["finestra_mercato"]
     if user_st["played"] == 19:
         finestra = "Mercato Invernale"
@@ -1202,9 +1370,11 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
         SET played = ?, won = ?, drawn = ?, lost = ?,
             goals_for = ?, goals_against = ?, points = ?,
             budget_mln = ?, finestra_mercato = ?, morale = ?, cup_status = ?,
-            squad_json = ?, standings_json = ?, last_match_json = ?, calendar_json = ?,
-            scorers_json = ?, form_json = ?, cup_bracket_json = ?, supercoppa_json = ?,
-            league_injuries_json = ?, updated_at = CURRENT_TIMESTAMP
+            squad_json = ?, standings_json = ?, serie_b_standings_json = ?,
+            last_match_json = ?, calendar_json = ?, history_json = ?,
+            trophy_cabinet_json = ?, scorers_json = ?, form_json = ?,
+            cup_bracket_json = ?, supercoppa_json = ?, league_injuries_json = ?,
+            updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ?
         """,
         (
@@ -1221,8 +1391,11 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
             career.get("cup_status") or "In corsa",
             json.dumps(career["squad"], ensure_ascii=False),
             json.dumps(career["standings"], ensure_ascii=False),
+            json.dumps(career["serie_b_standings"], ensure_ascii=False),
             json.dumps(career["last_match"], ensure_ascii=False) if career["last_match"] else None,
             json.dumps(career["calendar"], ensure_ascii=False),
+            json.dumps(career.get("history") or [], ensure_ascii=False),
+            json.dumps(career.get("trophy_cabinet") or [], ensure_ascii=False),
             json.dumps(career["scorers_tally"], ensure_ascii=False),
             json.dumps(career.get("recent_form") or [], ensure_ascii=False),
             json.dumps(career.get("cup_bracket"), ensure_ascii=False),
@@ -1337,10 +1510,10 @@ def state():
         """
         SELECT id, career_name, team_name, difficulty, season_label, finestra_mercato,
                budget_mln, points, played, won, drawn, lost, goals_for, goals_against,
-               squad_json, standings_json, last_match_json, formation, morale,
-               calendar_json, history_json, scorers_json, form_json, cup_status,
-               cup_bracket_json, supercoppa_json, league_injuries_json,
-               last_train_matchday, updated_at
+               squad_json, standings_json, serie_b_standings_json, last_match_json,
+               formation, morale, calendar_json, history_json, trophy_cabinet_json,
+               scorers_json, form_json, cup_status, cup_bracket_json, supercoppa_json,
+               league_injuries_json, last_train_matchday, updated_at
         FROM careers
         WHERE user_id = ?
         ORDER BY updated_at DESC, id DESC
@@ -1401,14 +1574,18 @@ def create_career():
     for p in rosa:
         p["starter"] = p["nome"] in top_names
 
+    st_a = initial_standings()
+    st_b = initial_serie_b_standings()
+
     sql_insert = """
         INSERT INTO careers (
             user_id, career_name, team_name, difficulty, season_label,
             finestra_mercato, budget_mln, squad_json, standings_json,
-            formation, morale, calendar_json, history_json, scorers_json,
-            form_json, cup_status, cup_bracket_json, supercoppa_json,
+            serie_b_standings_json, formation, morale, calendar_json,
+            history_json, trophy_cabinet_json, scorers_json, form_json,
+            cup_status, cup_bracket_json, supercoppa_json,
             league_injuries_json, last_train_matchday
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
     params = (
         user["id"],
@@ -1419,10 +1596,12 @@ def create_career():
         "Mercato Estivo",
         budget,
         json.dumps(rosa, ensure_ascii=False),
-        json.dumps(initial_standings(), ensure_ascii=False),
+        json.dumps(st_a, ensure_ascii=False),
+        json.dumps(st_b, ensure_ascii=False),
         formation,
         "Carico",
-        json.dumps(build_calendar(team_name), ensure_ascii=False),
+        json.dumps(build_calendar(team_name, st_a), ensure_ascii=False),
+        json.dumps([], ensure_ascii=False),
         json.dumps([], ensure_ascii=False),
         json.dumps({}, ensure_ascii=False),
         json.dumps([], ensure_ascii=False),
@@ -1507,7 +1686,7 @@ def move_player_zone(career_id: int):
         current_starters = sum(1 for p in squad if p.get("starter") and (p.get("injured_days") or 0) <= 0)
         if current_starters >= 11:
             db.close()
-            return jsonify({"error": "Hai già 11 titolari! Togli un titolare o seleziona 'Solo posizione'."}), 400
+            return jsonify({"error": "Hai già 11 titolari! Togli un titolare per schierarlo."}), 400
         target["starter"] = True
 
     db.execute(
@@ -1681,14 +1860,63 @@ def next_season(career_id: int):
         return jsonify({"error": "Carriera non trovata."}), 404
 
     career = hydrate_career(row)
-    sorted_st = career["standings"]
-    pos = next((idx + 1 for idx, r in enumerate(sorted_st) if r["team"] == career["team_name"]), 10)
+    sorted_a = sort_standings(career["standings"])
+    sorted_b = sort_standings(career["serie_b_standings"])
+
+    user_team = career["team_name"]
+    in_b = any(r["team"] == user_team for r in sorted_b)
+    active_sorted = sorted_b if in_b else sorted_a
+    pos = next((idx + 1 for idx, r in enumerate(active_sorted) if r["team"] == user_team), 10)
+
+    if not in_b and pos == 1:
+        add_trophy(career, "Scudetto Serie A", career["season_label"], f"Campione d'Italia con {career['points']} punti")
+
+    # Retrocessioni Serie A (ultime 3) e Promozioni Serie B (prime 3)
+    relegated_a = [r["team"] for r in sorted_a[-3:]] if len(sorted_a) >= 3 else []
+    promoted_b = [r["team"] for r in sorted_b[:3]] if len(sorted_b) >= 3 else []
+
+    if in_b and pos <= 3:
+        add_trophy(career, "Promozione in Serie A", career["season_label"], f"{pos}° posto in Serie B ({career['points']} pt)")
+
+    new_a_teams = [r["team"] for r in sorted_a if r["team"] not in relegated_a] + promoted_b
+    new_b_teams = [r["team"] for r in sorted_b if r["team"] not in promoted_b] + relegated_a
+
+    # Garantisci capienza 20 in A e 8 in B mantenendo coerenza
+    seen_a = []
+    for t in new_a_teams:
+        if t not in seen_a:
+            seen_a.append(t)
+    for t in SERIE_A_2011_12:
+        if len(seen_a) >= 20:
+            break
+        if t not in seen_a and t not in relegated_a:
+            seen_a.append(t)
+
+    seen_b = []
+    for t in new_b_teams:
+        if t not in seen_b:
+            seen_b.append(t)
+    for t in SERIE_B_2011_12:
+        if len(seen_b) >= 8:
+            break
+        if t not in seen_b and t not in promoted_b:
+            seen_b.append(t)
+
+    new_standings_a = [
+        {"team": t, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
+        for t in seen_a
+    ]
+    new_standings_b = [
+        {"team": t, "played": 0, "won": 0, "drawn": 0, "lost": 0, "gf": 0, "ga": 0, "points": 0}
+        for t in seen_b
+    ]
+
     obj = career["objective"]
-    achieved = pos <= obj["target_pos"]
+    achieved = (not in_b) and (pos <= obj["target_pos"])
     obj_bonus = obj["bonus"] if achieved else 0.0
 
     sc_winner = (career.get("supercoppa") or {}).get("winner")
-    sc_trophy = " · Supercoppa 🏆" if sc_winner == career["team_name"] else ""
+    sc_trophy = " · Supercoppa 🏆" if sc_winner == user_team else ""
 
     history = career["history"]
     history.append({
@@ -1699,7 +1927,7 @@ def next_season(career_id: int):
         "drawn": career["drawn"],
         "lost": career["lost"],
         "objective_met": achieved,
-        "cup": f"{career.get('cup_status') or '—'}{sc_trophy}",
+        "cup": f"{'Serie B · ' if in_b else ''}{career.get('cup_status') or '—'}{sc_trophy}",
     })
 
     next_num = parse_season_num(career["season_label"]) + 1
@@ -1710,17 +1938,19 @@ def next_season(career_id: int):
         p["injured_days"] = 0
         p["stamina"] = 100
 
+    user_now_in_b = user_team in seen_b
+    new_cal = build_calendar(user_team, new_standings_b if user_now_in_b else new_standings_a)
+
     db.execute(
         """
         UPDATE careers
         SET season_label = ?, finestra_mercato = 'Mercato Estivo',
             budget_mln = ?, points = 0, played = 0, won = 0, drawn = 0, lost = 0,
             goals_for = 0, goals_against = 0, squad_json = ?, standings_json = ?,
-            calendar_json = ?, history_json = ?, scorers_json = ?,
-            form_json = ?, cup_status = 'In corsa',
-            cup_bracket_json = ?, supercoppa_json = ?,
-            league_injuries_json = ?,
-            last_train_matchday = -5, morale = 'Carico',
+            serie_b_standings_json = ?, calendar_json = ?, history_json = ?,
+            trophy_cabinet_json = ?, scorers_json = ?, form_json = ?,
+            cup_status = 'In corsa', cup_bracket_json = ?, supercoppa_json = ?,
+            league_injuries_json = ?, last_train_matchday = -5, morale = 'Carico',
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ?
         """,
@@ -1728,12 +1958,14 @@ def next_season(career_id: int):
             new_season_label,
             bonus_budget,
             json.dumps(career["squad"], ensure_ascii=False),
-            json.dumps(initial_standings(), ensure_ascii=False),
-            json.dumps(build_calendar(career["team_name"]), ensure_ascii=False),
+            json.dumps(new_standings_a, ensure_ascii=False),
+            json.dumps(new_standings_b, ensure_ascii=False),
+            json.dumps(new_cal, ensure_ascii=False),
             json.dumps(history, ensure_ascii=False),
+            json.dumps(career.get("trophy_cabinet") or [], ensure_ascii=False),
             json.dumps({}, ensure_ascii=False),
             json.dumps([], ensure_ascii=False),
-            json.dumps(build_cup_bracket(career["team_name"]), ensure_ascii=False),
+            json.dumps(build_cup_bracket(user_team), ensure_ascii=False),
             json.dumps(initial_supercoppa(), ensure_ascii=False),
             json.dumps([], ensure_ascii=False),
             career_id,
@@ -1744,7 +1976,10 @@ def next_season(career_id: int):
     db.close()
 
     extra_msg = f" Obiettivo raggiunto (+€{obj_bonus:.1f}M)!" if achieved else ""
-    return jsonify({"message": f"Stagione {new_season_label} avviata!{extra_msg} Mercato Estivo aperto."})
+    move_msg = " Retrocessa in Serie B." if (not in_b and user_team in relegated_a) else (
+        " Promossa in Serie A!" if (in_b and user_team in promoted_b) else ""
+    )
+    return jsonify({"message": f"Stagione {new_season_label} avviata!{move_msg}{extra_msg} Mercato Estivo aperto."})
 
 
 @app.route("/api/careers/<int:career_id>/transfer", methods=["POST"])
