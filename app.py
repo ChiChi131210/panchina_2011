@@ -27,6 +27,8 @@ MAX_CAREERS_PER_USER = 5
 TOTAL_MATCHDAYS = 38
 SUPERCOPPA_MATCHDAY = 15
 
+PITCH_ZONES = ["POR", "TD", "DC", "TS", "CEN", "AD", "AS", "ATT"]
+
 
 class DBWrapper:
     def __init__(self, conn, is_pg: bool):
@@ -394,9 +396,24 @@ SERIE_A_2011_12 = {
 EXTRA_MARKET_PLAYERS = [
     {"nome": "Lionel Messi", "ruolo": "ATT", "valore": 45.0, "overall": 94, "club": "Barcellona / Estero"},
     {"nome": "Cristiano Ronaldo", "ruolo": "ATT", "valore": 44.0, "overall": 93, "club": "Real Madrid / Estero"},
+    {"nome": "Manuel Neuer", "ruolo": "POR", "valore": 28.0, "overall": 89, "club": "Bayern Monaco / Estero"},
+    {"nome": "Sergio Ramos", "ruolo": "DIF", "valore": 30.0, "overall": 89, "club": "Real Madrid / Estero"},
+    {"nome": "Neymar", "ruolo": "ATT", "valore": 36.0, "overall": 88, "club": "Santos / Estero"},
+    {"nome": "Paul Pogba", "ruolo": "CEN", "valore": 22.0, "overall": 86, "club": "Manchester Utd / Estero"},
+    {"nome": "Mario Balotelli", "ruolo": "ATT", "valore": 24.0, "overall": 86, "club": "Manchester City / Estero"},
+    {"nome": "Fabio Quagliarella", "ruolo": "ATT", "valore": 16.0, "overall": 84, "club": "Mercato Serie A"},
+    {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 15.0, "overall": 83, "club": "Pescara / Mercato"},
+    {"nome": "Miralem Pjanic", "ruolo": "CEN", "valore": 18.0, "overall": 84, "club": "Roma / Estero"},
     {"nome": "Angel Di Maria", "ruolo": "ATT", "valore": 24.0, "overall": 85, "club": "Real Madrid / Estero"},
     {"nome": "Xavi Hernandez", "ruolo": "CEN", "valore": 32.0, "overall": 91, "club": "Barcellona / Estero"},
     {"nome": "Andres Iniesta", "ruolo": "CEN", "valore": 33.0, "overall": 90, "club": "Barcellona / Estero"},
+    {"nome": "Luka Modric", "ruolo": "CEN", "valore": 28.0, "overall": 88, "club": "Tottenham / Estero"},
+    {"nome": "Robin van Persie", "ruolo": "ATT", "valore": 31.0, "overall": 89, "club": "Arsenal / Estero"},
+    {"nome": "Carles Puyol", "ruolo": "DIF", "valore": 18.0, "overall": 87, "club": "Barcellona / Estero"},
+    {"nome": "Philipp Lahm", "ruolo": "DIF", "valore": 27.0, "overall": 88, "club": "Bayern Monaco / Estero"},
+    {"nome": "Bastian Schweinsteiger", "ruolo": "CEN", "valore": 26.0, "overall": 87, "club": "Bayern Monaco / Estero"},
+    {"nome": "Yaya Toure", "ruolo": "CEN", "valore": 27.0, "overall": 87, "club": "Manchester City / Estero"},
+    {"nome": "Edin Dzeko", "ruolo": "ATT", "valore": 22.0, "overall": 85, "club": "Manchester City / Estero"},
     {"nome": "Mesut Ozil", "ruolo": "CEN", "valore": 26.0, "overall": 86, "club": "Real Madrid / Estero"},
     {"nome": "Sergio Aguero", "ruolo": "ATT", "valore": 29.0, "overall": 86, "club": "Manchester City / Estero"},
     {"nome": "Radamel Falcao", "ruolo": "ATT", "valore": 25.0, "overall": 85, "club": "Atletico Madrid / Estero"},
@@ -411,7 +428,6 @@ EXTRA_MARKET_PLAYERS = [
     {"nome": "Simone Pepe", "ruolo": "CEN", "valore": 8.5, "overall": 79, "club": "Mercato Serie A"},
     {"nome": "Emanuele Giaccherini", "ruolo": "CEN", "valore": 6.5, "overall": 77, "club": "Mercato Serie A"},
     {"nome": "Matteo Darmian", "ruolo": "DIF", "valore": 4.5, "overall": 76, "club": "Torino / Mercato"},
-    {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 6.0, "overall": 76, "club": "Pescara / Mercato"},
     {"nome": "Lorenzo Insigne", "ruolo": "ATT", "valore": 7.5, "overall": 77, "club": "Pescara / Mercato"},
     {"nome": "Marco Verratti", "ruolo": "CEN", "valore": 8.0, "overall": 77, "club": "Pescara / Mercato"},
 ]
@@ -442,6 +458,16 @@ DIFFICULTY_MULTIPLIERS = {
     "medio": {"budget_factor": 1.0, "ai_bonus": 0.0, "label": "Medio"},
     "difficile": {"budget_factor": 0.72, "ai_bonus": 2.5, "label": "Difficile"},
 }
+
+
+def default_zone_for_role(ruolo: str) -> str:
+    if ruolo == "POR":
+        return "POR"
+    if ruolo == "DIF":
+        return "DC"
+    if ruolo == "CEN":
+        return "CEN"
+    return "ATT"
 
 
 def init_db():
@@ -487,6 +513,7 @@ def init_db():
                 cup_status TEXT DEFAULT 'In corsa',
                 cup_bracket_json TEXT,
                 supercoppa_json TEXT,
+                league_injuries_json TEXT,
                 last_train_matchday INTEGER DEFAULT -5,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
@@ -495,6 +522,7 @@ def init_db():
         for col_name, col_def in [
             ("cup_bracket_json", "TEXT"),
             ("supercoppa_json", "TEXT"),
+            ("league_injuries_json", "TEXT"),
         ]:
             db.execute(f"ALTER TABLE careers ADD COLUMN IF NOT EXISTS {col_name} {col_def}")
     else:
@@ -538,6 +566,7 @@ def init_db():
                 cup_status TEXT DEFAULT 'In corsa',
                 cup_bracket_json TEXT,
                 supercoppa_json TEXT,
+                league_injuries_json TEXT,
                 last_train_matchday INTEGER DEFAULT -5,
                 updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES users (id)
@@ -557,6 +586,7 @@ def init_db():
             ("cup_status", "TEXT DEFAULT 'In corsa'"),
             ("cup_bracket_json", "TEXT"),
             ("supercoppa_json", "TEXT"),
+            ("league_injuries_json", "TEXT"),
             ("last_train_matchday", "INTEGER DEFAULT -5"),
         ]:
             if col_name not in cols:
@@ -662,7 +692,7 @@ def build_cup_bracket(user_team: str) -> dict:
     return {
         "ottavi": ottavi,
         "quarti": quarti,
-        "semifinali": semifinale_list if (semifinale_list := semifinali) else semifinali,
+        "semifinali": semifinali,
         "finale": finale,
         "winner": None,
         "runner_up": None,
@@ -753,6 +783,8 @@ def hydrate_career(row) -> dict:
             p["injured_days"] = 0
         if "stamina" not in p:
             p["stamina"] = 100
+        if p.get("zona") not in PITCH_ZONES:
+            p["zona"] = default_zone_for_role(p.get("ruolo", "CEN"))
     if squad and not any(p.get("starter") for p in squad):
         top_names = {p["nome"] for p in sorted(squad, key=lambda x: x["overall"], reverse=True)[:11]}
         for p in squad:
@@ -777,6 +809,8 @@ def hydrate_career(row) -> dict:
     item.pop("cup_bracket_json", None)
     item["supercoppa"] = json.loads(item["supercoppa_json"]) if item.get("supercoppa_json") else initial_supercoppa()
     item.pop("supercoppa_json", None)
+    item["league_injuries"] = json.loads(item["league_injuries_json"]) if item.get("league_injuries_json") else []
+    item.pop("league_injuries_json", None)
     item["formation"] = item.get("formation") or "4-4-2"
     item["morale"] = item.get("morale") or "Carico"
     item["stadium"] = STADIUMS.get(item["team_name"], "Stadio di Casa")
@@ -984,10 +1018,17 @@ def step_single_matchday(career: dict):
     diff = career["difficulty"]
     formation = career["formation"]
 
-    # Recupero graduale infortuni
+    # Recupero infortuni propria rosa
     for p in squad:
         if (p.get("injured_days") or 0) > 0:
             p["injured_days"] = max(0, int(p["injured_days"]) - 1)
+
+    # Recupero infortuni campionato (altre squadre)
+    league_inj = []
+    for item in (career.get("league_injuries") or []):
+        days_left = int(item.get("days", 0)) - 1
+        if days_left > 0:
+            league_inj.append({**item, "days": days_left})
 
     cal = career["calendar"]
     fixture = cal[next_giornata - 1]
@@ -1056,7 +1097,7 @@ def step_single_matchday(career: dict):
     recent_form.append(outcome)
     career["recent_form"] = recent_form[-5:]
 
-    # Infortunio occasionale (solo circa l'8% delle giornate)
+    # Infortunio occasionale propria rosa (~8%)
     injury_note = None
     if random.random() < 0.08:
         eligible_inj = [p for p in squad if (p.get("injured_days") or 0) <= 0]
@@ -1066,6 +1107,22 @@ def step_single_matchday(career: dict):
             injured_player["injured_days"] = days
             injured_player["starter"] = False
             injury_note = f"{injured_player['nome']} infortunato: out per {days} giornata/e."
+
+    # Infortunio occasionale in campionato (~16% su altre squadre)
+    if random.random() < 0.16:
+        rival_teams = [t for t in SERIE_A_2011_12 if t != user_team]
+        r_team = random.choice(rival_teams)
+        r_roster = SERIE_A_2011_12[r_team]["rosa"]
+        if r_roster:
+            r_pl = random.choice(r_roster)
+            if all(not (x["team"] == r_team and x["nome"] == r_pl["nome"]) for x in league_inj):
+                league_inj.append({
+                    "team": r_team,
+                    "nome": r_pl["nome"],
+                    "ruolo": r_pl["ruolo"],
+                    "days": random.choice([1, 2, 3]),
+                })
+    career["league_injuries"] = league_inj[:20]
 
     # Cartellini gialli e rossi
     cards_home = simulate_cards(home_team, squad, home_team == user_team)
@@ -1080,12 +1137,10 @@ def step_single_matchday(career: dict):
 
     career["standings"] = sort_standings(list(standings_map.values()))
 
-    # Turni di Coppa Italia sulle giornate 6, 12, 18, 26
     cup_note = None
     if next_giornata in (6, 12, 18, 26):
         cup_note = advance_cup_round(career)
 
-    # Supercoppa Italiana a dicembre (15ª giornata)
     supercoppa_note = None
     if next_giornata == SUPERCOPPA_MATCHDAY:
         supercoppa_note = play_supercoppa_december(career)
@@ -1149,7 +1204,7 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
             budget_mln = ?, finestra_mercato = ?, morale = ?, cup_status = ?,
             squad_json = ?, standings_json = ?, last_match_json = ?, calendar_json = ?,
             scorers_json = ?, form_json = ?, cup_bracket_json = ?, supercoppa_json = ?,
-            updated_at = CURRENT_TIMESTAMP
+            league_injuries_json = ?, updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ?
         """,
         (
@@ -1172,6 +1227,7 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
             json.dumps(career.get("recent_form") or [], ensure_ascii=False),
             json.dumps(career.get("cup_bracket"), ensure_ascii=False),
             json.dumps(career.get("supercoppa"), ensure_ascii=False),
+            json.dumps(career.get("league_injuries") or [], ensure_ascii=False),
             career_id,
             user_id,
         ),
@@ -1270,6 +1326,7 @@ def state():
             "teams": teams_meta,
             "difficulties": DIFFICULTY_MULTIPLIERS,
             "formations": FORMATIONS,
+            "pitch_zones": PITCH_ZONES,
             "max_careers": MAX_CAREERS_PER_USER,
             "careers": [],
             "market_pool": FULL_MARKET_CATALOG,
@@ -1282,7 +1339,8 @@ def state():
                budget_mln, points, played, won, drawn, lost, goals_for, goals_against,
                squad_json, standings_json, last_match_json, formation, morale,
                calendar_json, history_json, scorers_json, form_json, cup_status,
-               cup_bracket_json, supercoppa_json, last_train_matchday, updated_at
+               cup_bracket_json, supercoppa_json, league_injuries_json,
+               last_train_matchday, updated_at
         FROM careers
         WHERE user_id = ?
         ORDER BY updated_at DESC, id DESC
@@ -1299,6 +1357,7 @@ def state():
         "teams": teams_meta,
         "difficulties": DIFFICULTY_MULTIPLIERS,
         "formations": FORMATIONS,
+        "pitch_zones": PITCH_ZONES,
         "max_careers": MAX_CAREERS_PER_USER,
         "careers": careers,
         "market_pool": FULL_MARKET_CATALOG,
@@ -1334,7 +1393,10 @@ def create_career():
 
     team_data = SERIE_A_2011_12[team_name]
     budget = round(team_data["budget_base"] * DIFFICULTY_MULTIPLIERS[difficulty]["budget_factor"], 1)
-    rosa = [dict(p, injured_days=0, stamina=100) for p in team_data["rosa"]]
+    rosa = [
+        dict(p, injured_days=0, stamina=100, zona=default_zone_for_role(p["ruolo"]))
+        for p in team_data["rosa"]
+    ]
     top_names = {p["nome"] for p in sorted(rosa, key=lambda x: x["overall"], reverse=True)[:11]}
     for p in rosa:
         p["starter"] = p["nome"] in top_names
@@ -1344,8 +1406,9 @@ def create_career():
             user_id, career_name, team_name, difficulty, season_label,
             finestra_mercato, budget_mln, squad_json, standings_json,
             formation, morale, calendar_json, history_json, scorers_json,
-            form_json, cup_status, cup_bracket_json, supercoppa_json, last_train_matchday
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            form_json, cup_status, cup_bracket_json, supercoppa_json,
+            league_injuries_json, last_train_matchday
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """
     params = (
         user["id"],
@@ -1366,6 +1429,7 @@ def create_career():
         "In corsa",
         json.dumps(build_cup_bracket(team_name), ensure_ascii=False),
         json.dumps(initial_supercoppa(), ensure_ascii=False),
+        json.dumps([], ensure_ascii=False),
         -5,
     )
     if db.is_pg:
@@ -1405,6 +1469,55 @@ def update_formation(career_id: int):
     db.close()
 
     return jsonify({"message": f"Formazione impostata su {formation}!"})
+
+
+@app.route("/api/careers/<int:career_id>/move-player", methods=["POST"])
+def move_player_zone(career_id: int):
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Devi prima effettuare l'accesso."}), 401
+
+    data = request.get_json(silent=True) or {}
+    player_name = (data.get("player_name") or "").strip()
+    zona = (data.get("zona") or "").strip().upper()
+    make_starter = bool(data.get("make_starter", True))
+
+    if zona not in PITCH_ZONES:
+        return jsonify({"error": "Zona del campo non valida."}), 400
+
+    db = get_db()
+    row = db.execute("SELECT * FROM careers WHERE id = ? AND user_id = ?", (career_id, user["id"])).fetchone()
+    if not row:
+        db.close()
+        return jsonify({"error": "Carriera non trovata."}), 404
+
+    career = hydrate_career(row)
+    squad = career["squad"]
+    target = next((p for p in squad if p["nome"] == player_name), None)
+    if not target:
+        db.close()
+        return jsonify({"error": "Calciatore non trovato nella rosa."}), 404
+
+    if (target.get("injured_days") or 0) > 0:
+        db.close()
+        return jsonify({"error": f"{target['nome']} è infortunato e non può essere schierato."}), 400
+
+    target["zona"] = zona
+    if make_starter and not target.get("starter"):
+        current_starters = sum(1 for p in squad if p.get("starter") and (p.get("injured_days") or 0) <= 0)
+        if current_starters >= 11:
+            db.close()
+            return jsonify({"error": "Hai già 11 titolari! Togli un titolare o seleziona 'Solo posizione'."}), 400
+        target["starter"] = True
+
+    db.execute(
+        "UPDATE careers SET squad_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?",
+        (json.dumps(squad, ensure_ascii=False), career_id, user["id"]),
+    )
+    db.commit()
+    db.close()
+
+    return jsonify({"message": f"{target['nome']} spostato su {zona}."})
 
 
 @app.route("/api/careers/<int:career_id>/starter", methods=["POST"])
@@ -1606,6 +1719,7 @@ def next_season(career_id: int):
             calendar_json = ?, history_json = ?, scorers_json = ?,
             form_json = ?, cup_status = 'In corsa',
             cup_bracket_json = ?, supercoppa_json = ?,
+            league_injuries_json = ?,
             last_train_matchday = -5, morale = 'Carico',
             updated_at = CURRENT_TIMESTAMP
         WHERE id = ? AND user_id = ?
@@ -1621,6 +1735,7 @@ def next_season(career_id: int):
             json.dumps([], ensure_ascii=False),
             json.dumps(build_cup_bracket(career["team_name"]), ensure_ascii=False),
             json.dumps(initial_supercoppa(), ensure_ascii=False),
+            json.dumps([], ensure_ascii=False),
             career_id,
             user["id"],
         ),
@@ -1669,6 +1784,7 @@ def transfer_action(career_id: int):
         squad.append({
             "nome": candidate["nome"],
             "ruolo": candidate["ruolo"],
+            "zona": default_zone_for_role(candidate["ruolo"]),
             "valore": candidate["valore"],
             "overall": candidate["overall"],
             "injured_days": 0,
