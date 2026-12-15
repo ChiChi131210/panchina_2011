@@ -1,0 +1,19 @@
+{
+  "name": "Panchina 2011 - Allenatore della Serie A",
+  "short_name": "Panchina 2011",
+  "description": "Manageriale calcistico della Serie A 2011/12",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#16a34a",
+  "orientamento": "Qualunque",
+  "icone": [
+    {
+      "SRC": "/static/icon.svg",
+      "sizes": "Qualunque",
+      "tipo": "image/SVG+XML",
+      "scopo": "qualsiasi mascherabile"
+    }
+  ]
+}

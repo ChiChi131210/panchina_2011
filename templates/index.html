@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panchina 2011 — Serie A 2011/12</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
+  <link rel="apple-touch-icon" href="/static/icon.svg" />
+  <meta name="theme-color" content="#16a34a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Panchina 2011" />
   <style>
     :root {
       --bg-sky: #f0f7ff;
@@ -63,6 +70,13 @@
 
     .brand h1 { margin: 0; font-size: 1.5rem; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
     .brand p { margin: 2px 0 0; font-size: 0.9rem; opacity: 0.95; }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
     .user-bar {
       display: flex;
@@ -320,7 +334,12 @@
         <p>Gestionale Carriera Serie A 2011/12 · Tattica, Calendario, Coppa & Mercato</p>
       </div>
     </div>
-    <div class="user-bar" id="userBar"><span>Ospite</span></div>
+    <div class="header-actions">
+      <button id="btn-install-app" type="button" class="btn-light" style="padding: 8px 14px; font-size: 0.86rem;" onclick="installPwaApp()">
+        📲 Installa App
+      </button>
+      <div class="user-bar" id="userBar"><span>Ospite</span></div>
+    </div>
   </header>
 
   <div class="container">
@@ -596,6 +615,50 @@
     let appState = null;
     let selectedCareerId = null;
     let activeTab = "campo";
+    let deferredInstallPrompt = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("btn-install-app");
+      if (btn) btn.style.display = "inline-flex";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("btn-install-app");
+      if (btn) btn.style.display = "none";
+      showAlert("Panchina 2011 installato sul dispositivo!");
+    });
+
+    async function installPwaApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") {
+          deferredInstallPrompt = null;
+        }
+        return;
+      }
+
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      if (isIOS) {
+        showAlert("Su iPhone/iPad: tocca Condividi (quadrato con freccia) e scegli 'Aggiungi alla schermata Home'.");
+      } else {
+        showAlert("Per installare l'app: apri il menu del browser (⋮) e clicca 'Installa Panchina 2011' oppure 'Aggiungi a schermata Home'.");
+      }
+    }
+
+    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+      const btn = document.getElementById("btn-install-app");
+      if (btn) btn.style.display = "none";
+    }
 
     function showAlert(msg, type = "ok") {
       const box = document.getElementById("alertBox");

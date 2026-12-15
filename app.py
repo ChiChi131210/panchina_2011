@@ -5,7 +5,7 @@ import os
 import random
 import secrets
 import sqlite3
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, jsonify, render_template, request, send_from_directory, session
 
 try:
     import psycopg2
@@ -858,6 +858,11 @@ def save_career_progress(db: DBWrapper, user_id: int, career_id: int, career: di
 @app.route("/")
 def index():
     return render_template("index.html", max_careers=MAX_CAREERS_PER_USER)
+
+
+@app.route("/sw.js")
+def service_worker():
+    return send_from_directory("static", "sw.js", mimetype="application/javascript")
 
 
 @app.route("/api/auth/register", methods=["POST"])
