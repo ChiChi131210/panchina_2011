@@ -188,6 +188,37 @@
       color: #ffffff;
     }
 
+    .standings-choice-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .league-choice-btn {
+      background: #ffffff;
+      color: var(--ink);
+      border: 2px solid #cbd5e1;
+      padding: 8px 16px;
+    }
+
+    .league-choice-btn.active-a {
+      background: linear-gradient(135deg, #38bdf8, var(--azzurro));
+      color: #ffffff;
+      border-color: var(--azzurro);
+    }
+
+    .league-choice-btn.active-b {
+      background: linear-gradient(135deg, var(--campo-bright), var(--campo));
+      color: #ffffff;
+      border-color: var(--campo);
+    }
+
     .formation-box {
       background: #f0fdf4;
       border: 2px solid #86efac;
@@ -519,7 +550,7 @@
           <div class="card" style="border-top: 5px solid #16a34a;">
             <h2>⚽ Nuova Carriera Serie B (2011/12)</h2>
             <p style="color: var(--muted); margin-top: 0; font-size: 0.9rem;">
-              Parti dalla serie cadetta (Torino, Sampdoria, Pescara, Verona...) e conquista la promozione in Serie A!
+              Parti dalla serie cadetta (tutte le 22 squadre della Serie B 2011/12) e conquista la promozione in Serie A!
             </p>
             <div class="form-group">
               <label for="careerNameB">Nome della carriera Serie B</label>
@@ -630,55 +661,67 @@
         </div>
 
         <div id="tab-standings" style="display: none; margin-top: 16px;">
-          <h3>🇮🇹 Classifica Serie A <span class="standingsSeasonLabel"></span></h3>
-          <div style="overflow-x: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Squadra</th>
-                  <th>G</th>
-                  <th>V</th>
-                  <th>P</th>
-                  <th>S</th>
-                  <th>GF</th>
-                  <th>GS</th>
-                  <th>DR</th>
-                  <th>Pt</th>
-                </tr>
-              </thead>
-              <tbody id="standingsBodyA"></tbody>
-            </table>
+          <div class="standings-choice-bar">
+            <span style="font-weight: 700; font-size: 0.92rem;">Scegli classifica da visualizzare:</span>
+            <button type="button" id="btnViewStandingsA" class="league-choice-btn" onclick="selectStandingsLeague('A')">
+              🇮🇹 Classifica Serie A
+            </button>
+            <button type="button" id="btnViewStandingsB" class="league-choice-btn" onclick="selectStandingsLeague('B')">
+              ⚽ Classifica Serie B
+            </button>
           </div>
-          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);">
-            A fine stagione le ultime 3 classificate in Serie A retrocedono in Serie B.
-          </p>
 
-          <hr style="border: 0; border-top: 2px solid #e2e8f0; margin: 24px 0;" />
-
-          <h3>⚽ Classifica Serie B <span class="standingsSeasonLabel"></span></h3>
-          <div style="overflow-x: auto;">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Squadra</th>
-                  <th>G</th>
-                  <th>V</th>
-                  <th>P</th>
-                  <th>S</th>
-                  <th>GF</th>
-                  <th>GS</th>
-                  <th>DR</th>
-                  <th>Pt</th>
-                </tr>
-              </thead>
-              <tbody id="standingsBodyB"></tbody>
-            </table>
+          <div id="standingsViewA">
+            <h3>🇮🇹 Classifica Serie A <span class="standingsSeasonLabel"></span></h3>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Squadra</th>
+                    <th>G</th>
+                    <th>V</th>
+                    <th>P</th>
+                    <th>S</th>
+                    <th>GF</th>
+                    <th>GS</th>
+                    <th>DR</th>
+                    <th>Pt</th>
+                  </tr>
+                </thead>
+                <tbody id="standingsBodyA"></tbody>
+              </table>
+            </div>
+            <p style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);">
+              A fine stagione le ultime 3 classificate in Serie A retrocedono in Serie B.
+            </p>
           </div>
-          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);">
-            A fine stagione le prime 3 classificate in Serie B vengono promosse in Serie A.
-          </p>
+
+          <div id="standingsViewB" style="display: none;">
+            <h3>⚽ Classifica Serie B <span class="standingsSeasonLabel"></span></h3>
+            <div style="overflow-x: auto;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Squadra</th>
+                    <th>G</th>
+                    <th>V</th>
+                    <th>P</th>
+                    <th>S</th>
+                    <th>GF</th>
+                    <th>GS</th>
+                    <th>DR</th>
+                    <th>Pt</th>
+                  </tr>
+                </thead>
+                <tbody id="standingsBodyB"></tbody>
+              </table>
+            </div>
+            <p style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);">
+              A fine stagione le prime 3 classificate in Serie B vengono promosse in Serie A.
+            </p>
+          </div>
         </div>
 
         <div id="tab-calendar" style="display: none; margin-top: 16px;">
@@ -803,6 +846,7 @@
     let appState = null;
     let activeCareerId = null;
     let currentTab = "squad";
+    let selectedStandingsLeague = null;
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -910,6 +954,7 @@
 
       if (preferredCareerId) {
         activeCareerId = preferredCareerId;
+        selectedStandingsLeague = null;
       }
 
       const activeCareer = appState.careers.find((c) => c.id === activeCareerId) || null;
@@ -927,6 +972,7 @@
 
     function goToCareerMenu() {
       activeCareerId = null;
+      selectedStandingsLeague = null;
       document.getElementById("activeCareerPanel").style.display = "none";
       document.getElementById("careerMenuSection").style.display = "block";
       renderCareersList();
@@ -934,6 +980,7 @@
 
     function openCareer(id) {
       activeCareerId = id;
+      selectedStandingsLeague = null;
       const c = appState.careers.find((item) => item.id === id);
       document.getElementById("careerMenuSection").style.display = "none";
       document.getElementById("activeCareerPanel").style.display = "block";
@@ -977,6 +1024,10 @@
     function renderActiveCareer(c) {
       if (!c) return;
       const isB = (appState.teams_b || []).some((t) => t.name === c.team_name);
+      if (!selectedStandingsLeague) {
+        selectedStandingsLeague = isB ? "B" : "A";
+      }
+
       document.getElementById("activeTitle").textContent = `${c.career_name} — ${c.team_name} (${isB ? "Serie B" : "Serie A"})`;
       document.getElementById("activeMeta").textContent =
         `Stagione ${c.season_label} · ${c.stadium} · Giornata ${c.played}/38 · ${c.won}V ${c.drawn}P ${c.lost}S · ${c.points} pt · ${c.finestra_mercato}`;
@@ -1052,6 +1103,15 @@
         const el = document.getElementById(`tab-${name}`);
         if (el) el.style.display = name === tabName ? "block" : "none";
       });
+    }
+
+    function selectStandingsLeague(league) {
+      selectedStandingsLeague = league === "B" ? "B" : "A";
+      const showA = selectedStandingsLeague === "A";
+      document.getElementById("standingsViewA").style.display = showA ? "block" : "none";
+      document.getElementById("standingsViewB").style.display = showA ? "none" : "block";
+      document.getElementById("btnViewStandingsA").className = `league-choice-btn ${showA ? "active-a" : ""}`;
+      document.getElementById("btnViewStandingsB").className = `league-choice-btn ${!showA ? "active-b" : ""}`;
     }
 
     function renderSquadAndTactics(c) {
@@ -1202,6 +1262,7 @@
       });
       document.getElementById("standingsBodyA").innerHTML = buildStandingsRowsHtml(c.standings, c.team_name);
       document.getElementById("standingsBodyB").innerHTML = buildStandingsRowsHtml(c.serie_b_standings, c.team_name);
+      selectStandingsLeague(selectedStandingsLeague || "A");
     }
 
     function renderCalendar(c) {
@@ -1442,10 +1503,14 @@
         const res = await api("/api/careers", "POST", {
           career_name: careerName,
           team_name: teamName,
-          difficulty,
-          formation,
+          difficulty: difficulty,
+          formation: formation,
         });
-        document.getElementById(isB ? "careerNameB" : "careerNameA").value = "";
+        if (isB) {
+          document.getElementById("careerNameB").value = "";
+        } else {
+          document.getElementById("careerNameA").value = "";
+        }
         await refreshState(res.id);
         showAlert(res.message, "ok");
       } catch (err) {
@@ -1465,13 +1530,13 @@
       }
     }
 
-    async function setFormation(fmt) {
+    async function setFormation(formation) {
       if (!activeCareerId) return;
       clearAlert();
       try {
-        const res = await api(`/api/careers/${activeCareerId}/formation`, "POST", { formation: fmt });
-        await refreshState(activeCareerId);
+        const res = await api(`/api/careers/${activeCareerId}/formation`, "POST", { formation });
         showAlert(res.message, "ok");
+        await refreshState(activeCareerId);
       } catch (err) {
         showAlert(err.message, "err");
       }
@@ -1482,8 +1547,8 @@
       clearAlert();
       try {
         const res = await api(`/api/careers/${activeCareerId}/starter`, "POST", { player_name: playerName });
-        await refreshState(activeCareerId);
         showAlert(res.message, "ok");
+        await refreshState(activeCareerId);
       } catch (err) {
         showAlert(err.message, "err");
       }
@@ -1494,8 +1559,8 @@
       clearAlert();
       try {
         const res = await api(`/api/careers/${activeCareerId}/train`, "POST");
-        await refreshState(activeCareerId);
         showAlert(res.message, "ok");
+        await refreshState(activeCareerId);
       } catch (err) {
         showAlert(err.message, "err");
       }
@@ -1507,6 +1572,7 @@
       try {
         await api(`/api/careers/${activeCareerId}/play`, "POST");
         await refreshState(activeCareerId);
+        showAlert("Giornata simulata!", "ok");
       } catch (err) {
         showAlert(err.message, "err");
       }
@@ -1568,14 +1634,14 @@
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
     }
 
     function escapeJs(str) {
-      return String(str ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+      return String(str ?? "").replaceAll("\\", "\\\\").replaceAll("'", "\\'");
     }
 
     refreshState().catch((err) => showAlert(err.message, "err"));
