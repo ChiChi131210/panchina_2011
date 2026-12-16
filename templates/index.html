@@ -188,28 +188,6 @@
       color: #ffffff;
     }
 
-    .sub-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin: 12px 0 14px;
-    }
-
-    .sub-tab-btn {
-      background: #f1f5f9;
-      color: var(--ink);
-      border: 2px solid #cbd5e1;
-      padding: 8px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-    }
-
-    .sub-tab-btn.active {
-      background: var(--campo);
-      color: #ffffff;
-      border-color: var(--campo);
-    }
-
     .formation-box {
       background: #f0fdf4;
       border: 2px solid #86efac;
@@ -405,6 +383,16 @@
       margin-bottom: 18px;
     }
 
+    .team-preview-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.89rem; }
     th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
     th { background: var(--azzurro-light); color: #075985; font-weight: 700; position: sticky; top: 0; }
@@ -435,7 +423,7 @@
       <div class="brand-badge">SA & SB '11/12</div>
       <div>
         <h1>Panchina 2011</h1>
-        <p>Carriera Serie A o Serie B 2011/12 · Tattica Drag & Drop, Coppa, Supercoppa & Trofei</p>
+        <p>Carriera Serie A o Serie B 2011/12 · Rose Complete, Tattica, Mercato & Trofei</p>
       </div>
     </div>
     <div class="header-actions">
@@ -488,7 +476,7 @@
         <div class="card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <h2 style="margin: 0;">Menu Carriere (<span id="careerCount">0</span>/{{ max_careers }})</h2>
-            <span class="pill pill-medio">Base Storica: Serie A & Serie B 2011/12</span>
+            <span class="pill pill-medio">Rose Complete: Serie A & Serie B 2011/12</span>
           </div>
           <div id="careersContainer" class="career-list" style="margin-top: 16px;"></div>
         </div>
@@ -505,8 +493,9 @@
             </div>
             <div class="form-group">
               <label for="teamSelectA">Squadra di Serie A</label>
-              <select id="teamSelectA"></select>
+              <select id="teamSelectA" onchange="updateTeamPreview('A')"></select>
             </div>
+            <div id="teamPreviewA" class="team-preview-box"></div>
             <div class="form-group">
               <label for="difficultySelectA">Difficoltà</label>
               <select id="difficultySelectA">
@@ -538,8 +527,9 @@
             </div>
             <div class="form-group">
               <label for="teamSelectB">Squadra di Serie B</label>
-              <select id="teamSelectB"></select>
+              <select id="teamSelectB" onchange="updateTeamPreview('B')"></select>
             </div>
+            <div id="teamPreviewB" class="team-preview-box"></div>
             <div class="form-group">
               <label for="difficultySelectB">Difficoltà</label>
               <select id="difficultySelectB">
@@ -619,7 +609,7 @@
             <div id="pitchZonesGrid" class="pitch-zones-grid"></div>
           </div>
 
-          <h3>Calciatori in Rosa (trascina una riga su una zona del campo sopra oppure usa "Titolare")</h3>
+          <h3>Calciatori in Rosa (<span id="squadSizeLabel">0</span>) — Trascina sul campo, gestisci titolari o cedi</h3>
           <div style="overflow-x: auto;">
             <table>
               <thead>
@@ -631,7 +621,7 @@
                   <th>OVR</th>
                   <th>Energia</th>
                   <th>Valore</th>
-                  <th>Azione</th>
+                  <th>Azioni</th>
                 </tr>
               </thead>
               <tbody id="squadTableBody"></tbody>
@@ -640,15 +630,7 @@
         </div>
 
         <div id="tab-standings" style="display: none; margin-top: 16px;">
-          <div class="sub-tabs">
-            <button id="subTabSerieA" class="sub-tab-btn active" onclick="switchStandingsLeague('A')">
-              🇮🇹 Classifica Serie A
-            </button>
-            <button id="subTabSerieB" class="sub-tab-btn" onclick="switchStandingsLeague('B')">
-              ⚽ Classifica Serie B
-            </button>
-          </div>
-          <h3 id="standingsTitle">Classifica Serie A 2011/12</h3>
+          <h3>🇮🇹 Classifica Serie A <span class="standingsSeasonLabel"></span></h3>
           <div style="overflow-x: auto;">
             <table>
               <thead>
@@ -665,10 +647,38 @@
                   <th>Pt</th>
                 </tr>
               </thead>
-              <tbody id="standingsBody"></tbody>
+              <tbody id="standingsBodyA"></tbody>
             </table>
           </div>
-          <p id="standingsLegend" style="margin-top: 10px; font-size: 0.85rem; color: var(--muted);"></p>
+          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);">
+            A fine stagione le ultime 3 classificate in Serie A retrocedono in Serie B.
+          </p>
+
+          <hr style="border: 0; border-top: 2px solid #e2e8f0; margin: 24px 0;" />
+
+          <h3>⚽ Classifica Serie B <span class="standingsSeasonLabel"></span></h3>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Squadra</th>
+                  <th>G</th>
+                  <th>V</th>
+                  <th>P</th>
+                  <th>S</th>
+                  <th>GF</th>
+                  <th>GS</th>
+                  <th>DR</th>
+                  <th>Pt</th>
+                </tr>
+              </thead>
+              <tbody id="standingsBodyB"></tbody>
+            </table>
+          </div>
+          <p style="margin-top: 8px; font-size: 0.85rem; color: var(--muted);">
+            A fine stagione le prime 3 classificate in Serie B vengono promosse in Serie A.
+          </p>
         </div>
 
         <div id="tab-calendar" style="display: none; margin-top: 16px;">
@@ -699,7 +709,7 @@
 
         <div id="tab-market" style="display: none; margin-top: 16px;">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <h3 style="margin: 0;">Calciomercato 2011/12 (Sempre Aperto)</h3>
+            <h3 style="margin: 0;">Calciomercato 2011/12 (Acquista & Cedi)</h3>
             <span id="marketWindowPill" class="pill pill-facile"></span>
           </div>
 
@@ -722,7 +732,8 @@
           </div>
           <p id="marketCountInfo" style="margin: 0 0 10px; font-size: 0.85rem; color: var(--muted);"></p>
 
-          <div style="overflow-x: auto; max-height: 420px; overflow-y: auto;">
+          <h3>Acquista Giocatori</h3>
+          <div style="overflow-x: auto; max-height: 360px; overflow-y: auto;">
             <table>
               <thead>
                 <tr>
@@ -735,6 +746,25 @@
                 </tr>
               </thead>
               <tbody id="marketBody"></tbody>
+            </table>
+          </div>
+
+          <hr style="border: 0; border-top: 2px solid #e2e8f0; margin: 22px 0;" />
+
+          <h3>Cedi i Tuoi Giocatori (minimo 11 in rosa)</h3>
+          <div style="overflow-x: auto; max-height: 340px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Giocatore</th>
+                  <th>Ruolo</th>
+                  <th>OVR</th>
+                  <th>Energia</th>
+                  <th>Valore Incasso</th>
+                  <th>Azione</th>
+                </tr>
+              </thead>
+              <tbody id="sellSquadBody"></tbody>
             </table>
           </div>
         </div>
@@ -773,7 +803,6 @@
     let appState = null;
     let activeCareerId = null;
     let currentTab = "squad";
-    let standingsLeague = "A";
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
@@ -826,6 +855,20 @@
       renderAll(preferredCareerId);
     }
 
+    function updateTeamPreview(leagueType) {
+      if (!appState) return;
+      const isB = leagueType === "B";
+      const selectEl = document.getElementById(isB ? "teamSelectB" : "teamSelectA");
+      const previewEl = document.getElementById(isB ? "teamPreviewB" : "teamPreviewA");
+      const list = isB ? (appState.teams_b || []) : (appState.teams || []);
+      const team = list.find((t) => t.name === selectEl.value) || list[0];
+      if (!team || !previewEl) return;
+      previewEl.innerHTML = `
+        <strong>${escapeHtml(team.name)}</strong> · Stadio: ${escapeHtml(team.stadium)}<br>
+        Rosa: <strong>${team.num_giocatori}</strong> giocatori · OVR medio: <strong>${team.avg_ovr}</strong> · Obiettivo: <strong>${escapeHtml(team.objective)}</strong>
+      `;
+    }
+
     function renderAll(preferredCareerId = null) {
       const userBar = document.getElementById("userBar");
       const authSection = document.getElementById("authSection");
@@ -852,6 +895,7 @@
         .map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.citta)}) · Budget €${t.budget_base.toFixed(1)}M</option>`)
         .join("");
       if (prevA) teamSelectA.value = prevA;
+      updateTeamPreview("A");
 
       const teamSelectB = document.getElementById("teamSelectB");
       const prevB = teamSelectB.value;
@@ -859,6 +903,7 @@
         .map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)} (${escapeHtml(t.citta)}) · Budget €${t.budget_base.toFixed(1)}M</option>`)
         .join("");
       if (prevB) teamSelectB.value = prevB;
+      updateTeamPreview("B");
 
       document.getElementById("careerCount").textContent = appState.careers.length;
       renderCareersList();
@@ -870,8 +915,6 @@
       const activeCareer = appState.careers.find((c) => c.id === activeCareerId) || null;
       if (activeCareer) {
         activeCareerId = activeCareer.id;
-        const cInB = (appState.teams_b || []).some((t) => t.name === activeCareer.team_name);
-        standingsLeague = cInB ? "B" : "A";
         document.getElementById("careerMenuSection").style.display = "none";
         document.getElementById("activeCareerPanel").style.display = "block";
         renderActiveCareer(activeCareer);
@@ -892,10 +935,6 @@
     function openCareer(id) {
       activeCareerId = id;
       const c = appState.careers.find((item) => item.id === id);
-      if (c) {
-        const isB = (appState.teams_b || []).some((t) => t.name === c.team_name);
-        standingsLeague = isB ? "B" : "A";
-      }
       document.getElementById("careerMenuSection").style.display = "none";
       document.getElementById("activeCareerPanel").style.display = "block";
       renderActiveCareer(c);
@@ -1015,12 +1054,6 @@
       });
     }
 
-    function switchStandingsLeague(leagueCode) {
-      standingsLeague = leagueCode;
-      const c = appState.careers.find((item) => item.id === activeCareerId);
-      if (c) renderStandings(c);
-    }
-
     function renderSquadAndTactics(c) {
       const fmt = c.formation || "4-4-2";
       const fmtInfo = (appState.formations && appState.formations[fmt]) || { desc: "" };
@@ -1035,6 +1068,7 @@
 
       const starters = c.squad.filter((p) => p.starter && (p.injured_days || 0) <= 0);
       document.getElementById("startersCountBadge").textContent = `Titolari: ${starters.length}/11`;
+      document.getElementById("squadSizeLabel").textContent = c.squad.length;
 
       const zonesGrid = document.getElementById("pitchZonesGrid");
       zonesGrid.innerHTML = PITCH_ZONES.map((z) => {
@@ -1059,6 +1093,7 @@
         `;
       }).join("");
 
+      const canSell = c.squad.length > 11;
       const tbody = document.getElementById("squadTableBody");
       tbody.innerHTML = c.squad
         .map((p) => {
@@ -1082,11 +1117,16 @@
                 <span>${stam}%</span>
               </td>
               <td>€${Number(p.valore).toFixed(1)}M</td>
-              <td>
+              <td style="display: flex; gap: 6px; flex-wrap: wrap;">
                 <button class="btn-light" style="border: 1px solid #cbd5e1; padding: 6px 10px; font-size: 0.8rem;"
                         ${inj > 0 ? "disabled" : ""}
                         onclick="toggleStarter('${escapeJs(p.nome)}')">
                   ${p.starter ? "In Panchina" : "Titolare"}
+                </button>
+                <button class="btn-red" style="padding: 6px 10px; font-size: 0.8rem;"
+                        ${!canSell ? "disabled" : ""}
+                        onclick="sellPlayer('${escapeJs(p.nome)}')">
+                  Cedi
                 </button>
               </td>
             </tr>
@@ -1132,22 +1172,12 @@
       }
     }
 
-    function renderStandings(c) {
-      const isBView = standingsLeague === "B";
-      document.getElementById("subTabSerieA").classList.toggle("active", !isBView);
-      document.getElementById("subTabSerieB").classList.toggle("active", isBView);
-
-      const rows = isBView ? (c.serie_b_standings || []) : (c.standings || []);
-      document.getElementById("standingsTitle").textContent = isBView
-        ? `Classifica Serie B ${c.season_label}`
-        : `Classifica Serie A ${c.season_label}`;
-
-      const tbody = document.getElementById("standingsBody");
-      tbody.innerHTML = rows
+    function buildStandingsRowsHtml(rows, userTeam) {
+      return (rows || [])
         .map((r, idx) => {
           const dr = r.gf - r.ga;
           const drStr = dr > 0 ? `+${dr}` : `${dr}`;
-          const isUser = r.team === c.team_name;
+          const isUser = r.team === userTeam;
           return `
             <tr class="${isUser ? "highlight-row" : ""}">
               <td>${idx + 1}</td>
@@ -1164,10 +1194,14 @@
           `;
         })
         .join("");
+    }
 
-      document.getElementById("standingsLegend").textContent = isBView
-        ? "A fine stagione le prime 3 classificate in Serie B vengono promosse in Serie A (e le ultime 3 di Serie A retrocedono in Serie B)."
-        : "A fine stagione le ultime 3 classificate in Serie A retrocedono in Serie B (e le prime 3 di Serie B vengono promosse in Serie A).";
+    function renderStandings(c) {
+      document.querySelectorAll(".standingsSeasonLabel").forEach((el) => {
+        el.textContent = c.season_label;
+      });
+      document.getElementById("standingsBodyA").innerHTML = buildStandingsRowsHtml(c.standings, c.team_name);
+      document.getElementById("standingsBodyB").innerHTML = buildStandingsRowsHtml(c.serie_b_standings, c.team_name);
     }
 
     function renderCalendar(c) {
@@ -1280,7 +1314,7 @@
 
       const tbody = document.getElementById("marketBody");
       tbody.innerHTML = filtered
-        .slice(0, 80)
+        .slice(0, 120)
         .map((p) => {
           const canAfford = Number(c.budget_mln) >= Number(p.valore);
           return `
@@ -1295,6 +1329,30 @@
                         ${!canAfford ? "disabled" : ""}
                         onclick="buyPlayer('${escapeJs(p.nome)}')">
                   Acquista
+                </button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      const canSell = c.squad.length > 11;
+      const sellBody = document.getElementById("sellSquadBody");
+      sellBody.innerHTML = c.squad
+        .map((p) => {
+          const stam = p.stamina ?? 100;
+          return `
+            <tr>
+              <td><strong>${escapeHtml(p.nome)}</strong></td>
+              <td><span class="ruolo-badge ${escapeHtml(p.ruolo)}">${escapeHtml(p.ruolo)}</span></td>
+              <td><strong>${p.overall}</strong></td>
+              <td>${stam}%</td>
+              <td><strong>+€${Number(p.valore).toFixed(1)}M</strong></td>
+              <td>
+                <button class="btn-red" style="padding: 6px 12px; font-size: 0.8rem;"
+                        ${!canSell ? "disabled" : ""}
+                        onclick="sellPlayer('${escapeJs(p.nome)}')">
+                  Cedi
                 </button>
               </td>
             </tr>
@@ -1388,7 +1446,6 @@
           formation,
         });
         document.getElementById(isB ? "careerNameB" : "careerNameA").value = "";
-        standingsLeague = isB ? "B" : "A";
         await refreshState(res.id);
         showAlert(res.message, "ok");
       } catch (err) {
@@ -1485,6 +1542,21 @@
       try {
         const res = await api(`/api/careers/${activeCareerId}/transfer`, "POST", {
           action: "buy",
+          player_name: playerName,
+        });
+        await refreshState(activeCareerId);
+        showAlert(res.message, "ok");
+      } catch (err) {
+        showAlert(err.message, "err");
+      }
+    }
+
+    async function sellPlayer(playerName) {
+      if (!activeCareerId) return;
+      clearAlert();
+      try {
+        const res = await api(`/api/careers/${activeCareerId}/transfer`, "POST", {
+          action: "sell",
           player_name: playerName,
         });
         await refreshState(activeCareerId);

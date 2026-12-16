@@ -139,16 +139,24 @@ SERIE_A_2011_12 = {
         "budget_base": 45.0,
         "rosa": [
             {"nome": "Gianluigi Buffon", "ruolo": "POR", "valore": 14.0, "overall": 88},
+            {"nome": "Marco Storari", "ruolo": "POR", "valore": 3.5, "overall": 78},
             {"nome": "Andrea Barzagli", "ruolo": "DIF", "valore": 9.0, "overall": 84},
             {"nome": "Leonardo Bonucci", "ruolo": "DIF", "valore": 12.0, "overall": 82},
             {"nome": "Giorgio Chiellini", "ruolo": "DIF", "valore": 22.0, "overall": 86},
             {"nome": "Stephan Lichtsteiner", "ruolo": "DIF", "valore": 11.5, "overall": 82},
+            {"nome": "Martin Caceres", "ruolo": "DIF", "valore": 8.0, "overall": 79},
+            {"nome": "Paolo De Ceglie", "ruolo": "DIF", "valore": 4.5, "overall": 76},
             {"nome": "Andrea Pirlo", "ruolo": "CEN", "valore": 15.0, "overall": 87},
             {"nome": "Claudio Marchisio", "ruolo": "CEN", "valore": 24.0, "overall": 85},
             {"nome": "Arturo Vidal", "ruolo": "CEN", "valore": 22.0, "overall": 85},
+            {"nome": "Simone Pepe", "ruolo": "CEN", "valore": 8.5, "overall": 79},
+            {"nome": "Emanuele Giaccherini", "ruolo": "CEN", "valore": 7.5, "overall": 78},
+            {"nome": "Marcelo Estigarribia", "ruolo": "CEN", "valore": 4.5, "overall": 75},
             {"nome": "Mirko Vucinic", "ruolo": "ATT", "valore": 18.0, "overall": 83},
             {"nome": "Alessandro Matri", "ruolo": "ATT", "valore": 14.0, "overall": 81},
+            {"nome": "Fabio Quagliarella", "ruolo": "ATT", "valore": 13.0, "overall": 82},
             {"nome": "Alessandro Del Piero", "ruolo": "ATT", "valore": 4.5, "overall": 82},
+            {"nome": "Marco Borriello", "ruolo": "ATT", "valore": 7.0, "overall": 78},
         ],
     },
     "Milan": {
@@ -156,16 +164,25 @@ SERIE_A_2011_12 = {
         "budget_base": 40.0,
         "rosa": [
             {"nome": "Christian Abbiati", "ruolo": "POR", "valore": 4.5, "overall": 81},
+            {"nome": "Marco Amelia", "ruolo": "POR", "valore": 3.0, "overall": 76},
             {"nome": "Thiago Silva", "ruolo": "DIF", "valore": 32.0, "overall": 89},
             {"nome": "Alessandro Nesta", "ruolo": "DIF", "valore": 4.0, "overall": 82},
+            {"nome": "Philippe Mexes", "ruolo": "DIF", "valore": 8.5, "overall": 81},
             {"nome": "Ignazio Abate", "ruolo": "DIF", "valore": 11.0, "overall": 80},
+            {"nome": "Gianluca Zambrotta", "ruolo": "DIF", "valore": 2.5, "overall": 77},
+            {"nome": "Luca Antonini", "ruolo": "DIF", "valore": 4.0, "overall": 76},
             {"nome": "Mark van Bommel", "ruolo": "CEN", "valore": 3.5, "overall": 80},
             {"nome": "Kevin-Prince Boateng", "ruolo": "CEN", "valore": 19.0, "overall": 84},
             {"nome": "Clarence Seedorf", "ruolo": "CEN", "valore": 3.5, "overall": 81},
             {"nome": "Antonio Nocerino", "ruolo": "CEN", "valore": 9.5, "overall": 80},
+            {"nome": "Alberto Aquilani", "ruolo": "CEN", "valore": 9.0, "overall": 80},
+            {"nome": "Massimo Ambrosini", "ruolo": "CEN", "valore": 3.0, "overall": 78},
+            {"nome": "Urby Emanuelson", "ruolo": "CEN", "valore": 6.5, "overall": 77},
+            {"nome": "Zlatan Ibrahimovic", "ruolo": "ATT", "valore": 38.0, "overall": 90},
+            {"nome": "Alexandre Pato", "ruolo": "ATT", "valore": 24.0, "overall": 84},
             {"nome": "Antonio Cassano", "ruolo": "ATT", "valore": 13.0, "overall": 83},
             {"nome": "Robinho", "ruolo": "ATT", "valore": 17.0, "overall": 82},
-            {"nome": "Zlatan Ibrahimovic", "ruolo": "ATT", "valore": 38.0, "overall": 90},
+            {"nome": "Stephan El Shaarawy", "ruolo": "ATT", "valore": 9.0, "overall": 77},
         ],
     },
     "Inter": {
@@ -173,16 +190,24 @@ SERIE_A_2011_12 = {
         "budget_base": 38.0,
         "rosa": [
             {"nome": "Julio Cesar", "ruolo": "POR", "valore": 14.0, "overall": 85},
+            {"nome": "Luca Castellazzi", "ruolo": "POR", "valore": 2.0, "overall": 75},
             {"nome": "Walter Samuel", "ruolo": "DIF", "valore": 8.0, "overall": 84},
             {"nome": "Lucio", "ruolo": "DIF", "valore": 9.5, "overall": 84},
             {"nome": "Maicon", "ruolo": "DIF", "valore": 16.0, "overall": 85},
             {"nome": "Javier Zanetti", "ruolo": "DIF", "valore": 5.0, "overall": 83},
+            {"nome": "Andrea Ranocchia", "ruolo": "DIF", "valore": 10.5, "overall": 79},
+            {"nome": "Cristian Chivu", "ruolo": "DIF", "valore": 5.5, "overall": 78},
+            {"nome": "Yuto Nagatomo", "ruolo": "DIF", "valore": 8.0, "overall": 78},
             {"nome": "Esteban Cambiasso", "ruolo": "CEN", "valore": 14.0, "overall": 84},
             {"nome": "Wesley Sneijder", "ruolo": "CEN", "valore": 34.0, "overall": 87},
             {"nome": "Thiago Motta", "ruolo": "CEN", "valore": 13.0, "overall": 83},
+            {"nome": "Dejan Stankovic", "ruolo": "CEN", "valore": 4.5, "overall": 79},
+            {"nome": "Fredy Guarin", "ruolo": "CEN", "valore": 11.0, "overall": 80},
+            {"nome": "Ricardo Alvarez", "ruolo": "CEN", "valore": 8.5, "overall": 77},
+            {"nome": "Diego Milito", "ruolo": "ATT", "valore": 16.0, "overall": 85},
             {"nome": "Diego Forlan", "ruolo": "ATT", "valore": 11.0, "overall": 83},
             {"nome": "Giampaolo Pazzini", "ruolo": "ATT", "valore": 15.0, "overall": 81},
-            {"nome": "Diego Milito", "ruolo": "ATT", "valore": 16.0, "overall": 85},
+            {"nome": "Mauro Zarate", "ruolo": "ATT", "valore": 9.0, "overall": 79},
         ],
     },
     "Napoli": {
@@ -190,15 +215,23 @@ SERIE_A_2011_12 = {
         "budget_base": 32.0,
         "rosa": [
             {"nome": "Morgan De Sanctis", "ruolo": "POR", "valore": 6.5, "overall": 81},
+            {"nome": "Antonio Rosati", "ruolo": "POR", "valore": 2.0, "overall": 74},
             {"nome": "Paolo Cannavaro", "ruolo": "DIF", "valore": 8.5, "overall": 80},
             {"nome": "Hugo Campagnaro", "ruolo": "DIF", "valore": 8.0, "overall": 80},
             {"nome": "Christian Maggio", "ruolo": "DIF", "valore": 12.0, "overall": 82},
+            {"nome": "Salvatore Aronica", "ruolo": "DIF", "valore": 3.5, "overall": 76},
+            {"nome": "Federico Fernandez", "ruolo": "DIF", "valore": 5.5, "overall": 76},
+            {"nome": "Juan Camilo Zuniga", "ruolo": "DIF", "valore": 8.5, "overall": 79},
+            {"nome": "Andrea Dossena", "ruolo": "DIF", "valore": 5.0, "overall": 77},
+            {"nome": "Marek Hamsik", "ruolo": "CEN", "valore": 28.0, "overall": 86},
             {"nome": "Gokhan Inler", "ruolo": "CEN", "valore": 14.0, "overall": 82},
             {"nome": "Walter Gargano", "ruolo": "CEN", "valore": 9.0, "overall": 79},
-            {"nome": "Marek Hamsik", "ruolo": "CEN", "valore": 28.0, "overall": 86},
-            {"nome": "Ezequiel Lavezzi", "ruolo": "ATT", "valore": 25.0, "overall": 85},
+            {"nome": "Blerim Dzemaili", "ruolo": "CEN", "valore": 7.5, "overall": 78},
+            {"nome": "Michele Pazienza", "ruolo": "CEN", "valore": 4.0, "overall": 76},
             {"nome": "Edinson Cavani", "ruolo": "ATT", "valore": 34.0, "overall": 87},
+            {"nome": "Ezequiel Lavezzi", "ruolo": "ATT", "valore": 25.0, "overall": 85},
             {"nome": "Goran Pandev", "ruolo": "ATT", "valore": 9.0, "overall": 80},
+            {"nome": "Eduardo Vargas", "ruolo": "ATT", "valore": 9.5, "overall": 77},
         ],
     },
     "Udinese": {
@@ -206,13 +239,21 @@ SERIE_A_2011_12 = {
         "budget_base": 20.0,
         "rosa": [
             {"nome": "Samir Handanovic", "ruolo": "POR", "valore": 14.0, "overall": 85},
+            {"nome": "Daniele Padelli", "ruolo": "POR", "valore": 1.5, "overall": 72},
             {"nome": "Mehdi Benatia", "ruolo": "DIF", "valore": 12.0, "overall": 82},
             {"nome": "Danilo", "ruolo": "DIF", "valore": 6.5, "overall": 78},
+            {"nome": "Maurizio Domizzi", "ruolo": "DIF", "valore": 4.0, "overall": 76},
+            {"nome": "Dusan Basta", "ruolo": "DIF", "valore": 6.5, "overall": 78},
+            {"nome": "Giovanni Pasquale", "ruolo": "DIF", "valore": 3.5, "overall": 75},
             {"nome": "Mauricio Isla", "ruolo": "CEN", "valore": 13.0, "overall": 81},
             {"nome": "Kwadwo Asamoah", "ruolo": "CEN", "valore": 14.0, "overall": 82},
             {"nome": "Pablo Armero", "ruolo": "CEN", "valore": 10.5, "overall": 80},
+            {"nome": "Giampiero Pinzi", "ruolo": "CEN", "valore": 4.5, "overall": 77},
+            {"nome": "Emmanuel Badu", "ruolo": "CEN", "valore": 5.0, "overall": 76},
             {"nome": "Roberto Pereyra", "ruolo": "CEN", "valore": 5.5, "overall": 76},
             {"nome": "Antonio Di Natale", "ruolo": "ATT", "valore": 12.0, "overall": 86},
+            {"nome": "Antonio Floro Flores", "ruolo": "ATT", "valore": 5.5, "overall": 77},
+            {"nome": "Diego Fabbrini", "ruolo": "ATT", "valore": 4.5, "overall": 75},
         ],
     },
     "Roma": {
@@ -220,14 +261,22 @@ SERIE_A_2011_12 = {
         "budget_base": 30.0,
         "rosa": [
             {"nome": "Maarten Stekelenburg", "ruolo": "POR", "valore": 8.0, "overall": 80},
+            {"nome": "Bogdan Lobont", "ruolo": "POR", "valore": 1.5, "overall": 73},
             {"nome": "Simon Kjaer", "ruolo": "DIF", "valore": 9.5, "overall": 79},
             {"nome": "Juan", "ruolo": "DIF", "valore": 6.0, "overall": 80},
+            {"nome": "Nicolas Burdisso", "ruolo": "DIF", "valore": 6.5, "overall": 79},
+            {"nome": "Gabriel Heinze", "ruolo": "DIF", "valore": 3.5, "overall": 78},
+            {"nome": "Aleandro Rosi", "ruolo": "DIF", "valore": 4.0, "overall": 75},
+            {"nome": "Jose Angel", "ruolo": "DIF", "valore": 5.0, "overall": 75},
             {"nome": "Daniele De Rossi", "ruolo": "CEN", "valore": 26.0, "overall": 86},
             {"nome": "Miralem Pjanic", "ruolo": "CEN", "valore": 11.0, "overall": 81},
+            {"nome": "Fernando Gago", "ruolo": "CEN", "valore": 8.0, "overall": 79},
+            {"nome": "Simone Perrotta", "ruolo": "CEN", "valore": 3.0, "overall": 77},
             {"nome": "Erik Lamela", "ruolo": "CEN", "valore": 13.0, "overall": 79},
             {"nome": "Francesco Totti", "ruolo": "ATT", "valore": 10.0, "overall": 85},
             {"nome": "Pablo Daniel Osvaldo", "ruolo": "ATT", "valore": 13.0, "overall": 80},
             {"nome": "Bojan Krkic", "ruolo": "ATT", "valore": 11.0, "overall": 79},
+            {"nome": "Fabio Borini", "ruolo": "ATT", "valore": 8.5, "overall": 77},
         ],
     },
     "Lazio": {
@@ -235,13 +284,21 @@ SERIE_A_2011_12 = {
         "budget_base": 22.0,
         "rosa": [
             {"nome": "Federico Marchetti", "ruolo": "POR", "valore": 7.0, "overall": 80},
+            {"nome": "Albano Bizzarri", "ruolo": "POR", "valore": 1.5, "overall": 73},
             {"nome": "Andre Dias", "ruolo": "DIF", "valore": 7.5, "overall": 79},
             {"nome": "Stefan Radu", "ruolo": "DIF", "valore": 8.0, "overall": 79},
+            {"nome": "Giuseppe Biava", "ruolo": "DIF", "valore": 4.0, "overall": 77},
+            {"nome": "Abdoulay Konko", "ruolo": "DIF", "valore": 5.5, "overall": 77},
+            {"nome": "Modibo Diakite", "ruolo": "DIF", "valore": 4.5, "overall": 76},
             {"nome": "Hernanes", "ruolo": "CEN", "valore": 18.0, "overall": 83},
             {"nome": "Cristian Ledesma", "ruolo": "CEN", "valore": 8.5, "overall": 80},
             {"nome": "Stefano Mauri", "ruolo": "CEN", "valore": 7.0, "overall": 79},
-            {"nome": "Djibril Cisse", "ruolo": "ATT", "valore": 6.5, "overall": 78},
+            {"nome": "Senad Lulic", "ruolo": "CEN", "valore": 8.5, "overall": 79},
+            {"nome": "Alvaro Gonzalez", "ruolo": "CEN", "valore": 5.5, "overall": 77},
+            {"nome": "Lorik Cana", "ruolo": "CEN", "valore": 5.0, "overall": 77},
             {"nome": "Miroslav Klose", "ruolo": "ATT", "valore": 8.0, "overall": 83},
+            {"nome": "Djibril Cisse", "ruolo": "ATT", "valore": 6.5, "overall": 78},
+            {"nome": "Tommaso Rocchi", "ruolo": "ATT", "valore": 3.0, "overall": 76},
         ],
     },
     "Fiorentina": {
@@ -249,13 +306,20 @@ SERIE_A_2011_12 = {
         "budget_base": 18.0,
         "rosa": [
             {"nome": "Artur Boruc", "ruolo": "POR", "valore": 5.5, "overall": 79},
+            {"nome": "Neto", "ruolo": "POR", "valore": 2.5, "overall": 73},
             {"nome": "Alessandro Gamberini", "ruolo": "DIF", "valore": 6.0, "overall": 78},
             {"nome": "Manuel Pasqual", "ruolo": "DIF", "valore": 5.5, "overall": 77},
-            {"nome": "Valon Behrami", "ruolo": "CEN", "valore": 8.0, "overall": 79},
+            {"nome": "Cesare Natali", "ruolo": "DIF", "valore": 3.5, "overall": 76},
+            {"nome": "Matija Nastasic", "ruolo": "DIF", "valore": 6.5, "overall": 76},
+            {"nome": "Lorenzo De Silvestri", "ruolo": "DIF", "valore": 5.5, "overall": 76},
             {"nome": "Riccardo Montolivo", "ruolo": "CEN", "valore": 14.0, "overall": 82},
+            {"nome": "Valon Behrami", "ruolo": "CEN", "valore": 8.0, "overall": 79},
             {"nome": "Juan Manuel Vargas", "ruolo": "CEN", "valore": 11.5, "overall": 80},
+            {"nome": "Andrea Lazzari", "ruolo": "CEN", "valore": 5.0, "overall": 76},
+            {"nome": "Adem Ljajic", "ruolo": "CEN", "valore": 7.0, "overall": 76},
             {"nome": "Stevan Jovetic", "ruolo": "ATT", "valore": 20.0, "overall": 83},
             {"nome": "Alessio Cerci", "ruolo": "ATT", "valore": 9.5, "overall": 78},
+            {"nome": "Alberto Gilardino", "ruolo": "ATT", "valore": 9.0, "overall": 79},
         ],
     },
     "Palermo": {
@@ -263,12 +327,20 @@ SERIE_A_2011_12 = {
         "budget_base": 16.0,
         "rosa": [
             {"nome": "Emiliano Viviano", "ruolo": "POR", "valore": 9.0, "overall": 80},
+            {"nome": "Alexandros Tzorvas", "ruolo": "POR", "valore": 2.0, "overall": 73},
             {"nome": "Matias Silvestre", "ruolo": "DIF", "valore": 8.5, "overall": 79},
             {"nome": "Federico Balzaretti", "ruolo": "DIF", "valore": 8.0, "overall": 80},
+            {"nome": "Andrea Mantovani", "ruolo": "DIF", "valore": 4.0, "overall": 75},
+            {"nome": "Ezequiel Munoz", "ruolo": "DIF", "valore": 4.5, "overall": 75},
+            {"nome": "Eros Pisano", "ruolo": "DIF", "valore": 3.5, "overall": 74},
             {"nome": "Josip Ilicic", "ruolo": "CEN", "valore": 11.0, "overall": 80},
             {"nome": "Giulio Migliaccio", "ruolo": "CEN", "valore": 5.5, "overall": 77},
+            {"nome": "Edgar Barreto", "ruolo": "CEN", "valore": 5.0, "overall": 76},
+            {"nome": "Nicolas Bertolo", "ruolo": "CEN", "valore": 4.0, "overall": 75},
+            {"nome": "Eran Zahavi", "ruolo": "CEN", "valore": 4.5, "overall": 75},
             {"nome": "Fabrizio Miccoli", "ruolo": "ATT", "valore": 6.0, "overall": 82},
             {"nome": "Abel Hernandez", "ruolo": "ATT", "valore": 11.5, "overall": 78},
+            {"nome": "Igor Budan", "ruolo": "ATT", "valore": 3.0, "overall": 74},
         ],
     },
     "Genoa": {
@@ -276,12 +348,20 @@ SERIE_A_2011_12 = {
         "budget_base": 15.0,
         "rosa": [
             {"nome": "Sebastien Frey", "ruolo": "POR", "valore": 6.0, "overall": 80},
+            {"nome": "Cristiano Lupatelli", "ruolo": "POR", "valore": 1.0, "overall": 71},
             {"nome": "Kakha Kaladze", "ruolo": "DIF", "valore": 2.0, "overall": 76},
             {"nome": "Andreas Granqvist", "ruolo": "DIF", "valore": 6.5, "overall": 77},
+            {"nome": "Luca Antonelli", "ruolo": "DIF", "valore": 5.5, "overall": 76},
+            {"nome": "Giandomenico Mesto", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Dario Dainelli", "ruolo": "DIF", "valore": 3.0, "overall": 75},
             {"nome": "Miguel Veloso", "ruolo": "CEN", "valore": 10.5, "overall": 80},
             {"nome": "Juraj Kucka", "ruolo": "CEN", "valore": 8.5, "overall": 78},
-            {"nome": "Alberto Gilardino", "ruolo": "ATT", "valore": 10.0, "overall": 80},
+            {"nome": "Marco Rossi", "ruolo": "CEN", "valore": 3.5, "overall": 76},
+            {"nome": "Bosko Jankovic", "ruolo": "CEN", "valore": 4.5, "overall": 76},
+            {"nome": "Valter Birsa", "ruolo": "CEN", "valore": 4.0, "overall": 75},
             {"nome": "Rodrigo Palacio", "ruolo": "ATT", "valore": 12.5, "overall": 82},
+            {"nome": "Alberto Gilardino", "ruolo": "ATT", "valore": 10.0, "overall": 80},
+            {"nome": "Ze Eduardo", "ruolo": "ATT", "valore": 4.0, "overall": 74},
         ],
     },
     "Parma": {
@@ -289,12 +369,20 @@ SERIE_A_2011_12 = {
         "budget_base": 12.0,
         "rosa": [
             {"nome": "Antonio Mirante", "ruolo": "POR", "valore": 5.5, "overall": 78},
+            {"nome": "Nicola Pavarini", "ruolo": "POR", "valore": 1.0, "overall": 71},
             {"nome": "Gabriel Paletta", "ruolo": "DIF", "valore": 5.0, "overall": 76},
             {"nome": "Cristian Zaccardo", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Alessandro Lucarelli", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Massimo Gobbi", "ruolo": "DIF", "valore": 3.5, "overall": 74},
+            {"nome": "Fabiano Santacroce", "ruolo": "DIF", "valore": 3.5, "overall": 74},
             {"nome": "Daniele Galloppa", "ruolo": "CEN", "valore": 5.0, "overall": 76},
+            {"nome": "Stefano Morrone", "ruolo": "CEN", "valore": 3.0, "overall": 75},
+            {"nome": "Jaime Valdes", "ruolo": "CEN", "valore": 4.5, "overall": 76},
+            {"nome": "Francesco Modesto", "ruolo": "CEN", "valore": 3.5, "overall": 74},
+            {"nome": "McDonald Mariga", "ruolo": "CEN", "valore": 5.0, "overall": 75},
+            {"nome": "Sebastian Giovinco", "ruolo": "ATT", "valore": 13.5, "overall": 82},
             {"nome": "Jonathan Biabiany", "ruolo": "ATT", "valore": 6.5, "overall": 76},
             {"nome": "Sergio Floccari", "ruolo": "ATT", "valore": 5.5, "overall": 76},
-            {"nome": "Sebastian Giovinco", "ruolo": "ATT", "valore": 13.5, "overall": 82},
         ],
     },
     "Bologna": {
@@ -302,11 +390,19 @@ SERIE_A_2011_12 = {
         "budget_base": 10.0,
         "rosa": [
             {"nome": "Jean-Francois Gillet", "ruolo": "POR", "valore": 4.5, "overall": 78},
+            {"nome": "Federico Agliardi", "ruolo": "POR", "valore": 1.5, "overall": 72},
             {"nome": "Daniele Portanova", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Andrea Raggi", "ruolo": "DIF", "valore": 3.5, "overall": 75},
+            {"nome": "Archimede Morleo", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Nicolò Cherubin", "ruolo": "DIF", "valore": 3.0, "overall": 74},
             {"nome": "Gaston Ramirez", "ruolo": "CEN", "valore": 12.0, "overall": 79},
             {"nome": "Alessandro Diamanti", "ruolo": "CEN", "valore": 6.5, "overall": 78},
             {"nome": "Gaby Mudingayi", "ruolo": "CEN", "valore": 4.0, "overall": 76},
+            {"nome": "Diego Perez", "ruolo": "CEN", "valore": 4.0, "overall": 76},
+            {"nome": "Panagiotis Kone", "ruolo": "CEN", "valore": 4.5, "overall": 75},
+            {"nome": "Saphir Taider", "ruolo": "CEN", "valore": 4.0, "overall": 74},
             {"nome": "Marco Di Vaio", "ruolo": "ATT", "valore": 3.5, "overall": 79},
+            {"nome": "Robert Acquafresca", "ruolo": "ATT", "valore": 5.0, "overall": 75},
         ],
     },
     "Cagliari": {
@@ -314,10 +410,18 @@ SERIE_A_2011_12 = {
         "budget_base": 10.0,
         "rosa": [
             {"nome": "Michael Agazzi", "ruolo": "POR", "valore": 4.5, "overall": 76},
+            {"nome": "Vlada Avramov", "ruolo": "POR", "valore": 1.0, "overall": 71},
             {"nome": "Davide Astori", "ruolo": "DIF", "valore": 9.5, "overall": 78},
+            {"nome": "Michele Canini", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Alessandro Agostini", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Francesco Pisano", "ruolo": "DIF", "valore": 3.0, "overall": 74},
             {"nome": "Radja Nainggolan", "ruolo": "CEN", "valore": 11.5, "overall": 80},
-            {"nome": "Daniele Conti", "ruolo": "CEN", "valore": 3.5, "overall": 76},
             {"nome": "Andrea Cossu", "ruolo": "CEN", "valore": 5.0, "overall": 77},
+            {"nome": "Daniele Conti", "ruolo": "CEN", "valore": 3.5, "overall": 76},
+            {"nome": "Albin Ekdal", "ruolo": "CEN", "valore": 4.5, "overall": 75},
+            {"nome": "Davide Biondini", "ruolo": "CEN", "valore": 4.0, "overall": 75},
+            {"nome": "Mauricio Pinilla", "ruolo": "ATT", "valore": 6.5, "overall": 77},
+            {"nome": "Victor Ibarbo", "ruolo": "ATT", "valore": 6.0, "overall": 76},
             {"nome": "Joaquin Larrivey", "ruolo": "ATT", "valore": 3.5, "overall": 75},
         ],
     },
@@ -326,12 +430,20 @@ SERIE_A_2011_12 = {
         "budget_base": 9.0,
         "rosa": [
             {"nome": "Stefano Sorrentino", "ruolo": "POR", "valore": 5.0, "overall": 78},
+            {"nome": "Lorenzo Squizzi", "ruolo": "POR", "valore": 1.0, "overall": 70},
             {"nome": "Marco Andreolli", "ruolo": "DIF", "valore": 4.0, "overall": 75},
             {"nome": "Bostjan Cesar", "ruolo": "DIF", "valore": 3.0, "overall": 75},
-            {"nome": "Luca Rigoni", "ruolo": "CEN", "valore": 4.0, "overall": 75},
+            {"nome": "Nicolas Frey", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Boukary Drame", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Gennaro Sardo", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Michael Bradley", "ruolo": "CEN", "valore": 4.5, "overall": 76},
-            {"nome": "Alberto Paloschi", "ruolo": "ATT", "valore": 6.5, "overall": 76},
+            {"nome": "Luca Rigoni", "ruolo": "CEN", "valore": 4.0, "overall": 75},
+            {"nome": "Perparim Hetemaj", "ruolo": "CEN", "valore": 4.0, "overall": 75},
+            {"nome": "Simone Bentivoglio", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Paolo Sammarco", "ruolo": "CEN", "valore": 3.0, "overall": 74},
             {"nome": "Sergio Pellissier", "ruolo": "ATT", "valore": 3.5, "overall": 77},
+            {"nome": "Alberto Paloschi", "ruolo": "ATT", "valore": 6.5, "overall": 76},
+            {"nome": "Cyril Thereau", "ruolo": "ATT", "valore": 4.5, "overall": 75},
         ],
     },
     "Catania": {
@@ -339,11 +451,19 @@ SERIE_A_2011_12 = {
         "budget_base": 10.0,
         "rosa": [
             {"nome": "Mariano Andujar", "ruolo": "POR", "valore": 5.0, "overall": 77},
+            {"nome": "Juan Pablo Carrizo", "ruolo": "POR", "valore": 3.0, "overall": 75},
             {"nome": "Nicolas Spolli", "ruolo": "DIF", "valore": 4.0, "overall": 76},
             {"nome": "Giovanni Marchese", "ruolo": "DIF", "valore": 3.5, "overall": 75},
+            {"nome": "Nicola Legrottaglie", "ruolo": "DIF", "valore": 2.5, "overall": 75},
+            {"nome": "Giuseppe Bellusci", "ruolo": "DIF", "valore": 3.5, "overall": 74},
+            {"nome": "Pablo Alvarez", "ruolo": "DIF", "valore": 3.0, "overall": 74},
             {"nome": "Francesco Lodi", "ruolo": "CEN", "valore": 5.5, "overall": 77},
             {"nome": "Sergio Almiron", "ruolo": "CEN", "valore": 4.0, "overall": 76},
+            {"nome": "Mariano Izco", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Marco Biagianti", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Adrian Ricchiuti", "ruolo": "CEN", "valore": 2.5, "overall": 74},
             {"nome": "Alejandro Gomez", "ruolo": "ATT", "valore": 7.5, "overall": 78},
+            {"nome": "Gonzalo Bergessio", "ruolo": "ATT", "valore": 6.0, "overall": 77},
             {"nome": "Maxi Lopez", "ruolo": "ATT", "valore": 7.0, "overall": 77},
         ],
     },
@@ -352,12 +472,20 @@ SERIE_A_2011_12 = {
         "budget_base": 9.5,
         "rosa": [
             {"nome": "Andrea Consigli", "ruolo": "POR", "valore": 6.0, "overall": 77},
-            {"nome": "Thomas Manfredini", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Giorgio Frezzolini", "ruolo": "POR", "valore": 1.0, "overall": 71},
             {"nome": "Federico Peluso", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Thomas Manfredini", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Stefano Lucchini", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Gianpaolo Bellini", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Guglielmo Stendardo", "ruolo": "DIF", "valore": 3.0, "overall": 74},
             {"nome": "Giacomo Bonaventura", "ruolo": "CEN", "valore": 6.5, "overall": 77},
             {"nome": "Luca Cigarini", "ruolo": "CEN", "valore": 6.0, "overall": 77},
             {"nome": "Maximiliano Moralez", "ruolo": "CEN", "valore": 7.0, "overall": 77},
+            {"nome": "Ezequiel Schelotto", "ruolo": "CEN", "valore": 5.5, "overall": 76},
+            {"nome": "Carlos Carmona", "ruolo": "CEN", "valore": 4.0, "overall": 75},
             {"nome": "German Denis", "ruolo": "ATT", "valore": 6.5, "overall": 78},
+            {"nome": "Manolo Gabbiadini", "ruolo": "ATT", "valore": 5.5, "overall": 75},
+            {"nome": "Simone Tiribocchi", "ruolo": "ATT", "valore": 2.5, "overall": 74},
         ],
     },
     "Siena": {
@@ -365,11 +493,18 @@ SERIE_A_2011_12 = {
         "budget_base": 8.0,
         "rosa": [
             {"nome": "Gianluca Pegolo", "ruolo": "POR", "valore": 3.0, "overall": 75},
+            {"nome": "Zeljko Brkic", "ruolo": "POR", "valore": 3.5, "overall": 75},
             {"nome": "Claudio Terzi", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Luca Rossettini", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Cristiano Del Grosso", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Roberto Vitiello", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Gaetano D'Agostino", "ruolo": "CEN", "valore": 3.5, "overall": 75},
             {"nome": "Franco Brienza", "ruolo": "CEN", "valore": 3.0, "overall": 75},
-            {"nome": "Emanuele Calaio", "ruolo": "ATT", "valore": 4.0, "overall": 75},
+            {"nome": "Simone Vergassola", "ruolo": "CEN", "valore": 2.5, "overall": 74},
+            {"nome": "Alessandro Gazzi", "ruolo": "CEN", "valore": 3.0, "overall": 74},
             {"nome": "Mattia Destro", "ruolo": "ATT", "valore": 6.0, "overall": 76},
+            {"nome": "Emanuele Calaio", "ruolo": "ATT", "valore": 4.0, "overall": 75},
+            {"nome": "Marcelo Larrondo", "ruolo": "ATT", "valore": 2.5, "overall": 73},
         ],
     },
     "Lecce": {
@@ -377,11 +512,18 @@ SERIE_A_2011_12 = {
         "budget_base": 7.0,
         "rosa": [
             {"nome": "Massimiliano Benassi", "ruolo": "POR", "valore": 2.5, "overall": 74},
+            {"nome": "Julio Sergio", "ruolo": "POR", "valore": 2.5, "overall": 74},
             {"nome": "Nenad Tomovic", "ruolo": "DIF", "valore": 3.5, "overall": 74},
+            {"nome": "Massimo Oddo", "ruolo": "DIF", "valore": 2.0, "overall": 74},
+            {"nome": "Andrea Esposito", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Davide Brivio", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Juan Cuadrado", "ruolo": "CEN", "valore": 7.5, "overall": 77},
             {"nome": "Guillermo Giacomazzi", "ruolo": "CEN", "valore": 2.0, "overall": 74},
+            {"nome": "Andrea Bertolacci", "ruolo": "CEN", "valore": 4.0, "overall": 74},
+            {"nome": "Ruben Olivera", "ruolo": "CEN", "valore": 3.0, "overall": 74},
             {"nome": "Luis Muriel", "ruolo": "ATT", "valore": 8.5, "overall": 77},
             {"nome": "David Di Michele", "ruolo": "ATT", "valore": 3.0, "overall": 75},
+            {"nome": "Daniele Corvia", "ruolo": "ATT", "valore": 2.5, "overall": 73},
         ],
     },
     "Novara": {
@@ -389,10 +531,18 @@ SERIE_A_2011_12 = {
         "budget_base": 6.5,
         "rosa": [
             {"nome": "Samir Ujkani", "ruolo": "POR", "valore": 2.5, "overall": 73},
+            {"nome": "Alberto Fontana", "ruolo": "POR", "valore": 1.0, "overall": 70},
             {"nome": "Santiago Garcia", "ruolo": "DIF", "valore": 2.5, "overall": 73},
-            {"nome": "Filippo Porcari", "ruolo": "CEN", "valore": 2.0, "overall": 72},
+            {"nome": "Matteo Centurioni", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Michel Morganella", "ruolo": "DIF", "valore": 2.5, "overall": 72},
+            {"nome": "Giuseppe Gemiti", "ruolo": "DIF", "valore": 2.0, "overall": 72},
             {"nome": "Marco Rigoni", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Filippo Porcari", "ruolo": "CEN", "valore": 2.0, "overall": 72},
+            {"nome": "Ivan Radovanovic", "ruolo": "CEN", "valore": 2.5, "overall": 72},
+            {"nome": "Andrea Mazzarani", "ruolo": "CEN", "valore": 2.5, "overall": 72},
+            {"nome": "Giuseppe Mascara", "ruolo": "ATT", "valore": 3.0, "overall": 74},
             {"nome": "Takayuki Morimoto", "ruolo": "ATT", "valore": 3.0, "overall": 73},
+            {"nome": "Riccardo Meggiorini", "ruolo": "ATT", "valore": 2.5, "overall": 73},
         ],
     },
     "Cesena": {
@@ -400,11 +550,18 @@ SERIE_A_2011_12 = {
         "budget_base": 6.5,
         "rosa": [
             {"nome": "Francesco Antonioli", "ruolo": "POR", "valore": 1.5, "overall": 73},
+            {"nome": "Nicola Ravaglia", "ruolo": "POR", "valore": 1.0, "overall": 70},
             {"nome": "Steve von Bergen", "ruolo": "DIF", "valore": 3.5, "overall": 74},
-            {"nome": "Marco Parolo", "ruolo": "CEN", "valore": 5.5, "overall": 76},
+            {"nome": "Gianluca Comotto", "ruolo": "DIF", "valore": 2.0, "overall": 73},
+            {"nome": "Maurizio Lauro", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Guillermo Rodriguez", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Antonio Candreva", "ruolo": "CEN", "valore": 6.5, "overall": 77},
+            {"nome": "Marco Parolo", "ruolo": "CEN", "valore": 5.5, "overall": 76},
+            {"nome": "Roberto Guana", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Giuseppe Colucci", "ruolo": "CEN", "valore": 2.5, "overall": 73},
             {"nome": "Adrian Mutu", "ruolo": "ATT", "valore": 4.5, "overall": 77},
             {"nome": "Vincenzo Iaquinta", "ruolo": "ATT", "valore": 4.0, "overall": 76},
+            {"nome": "Eder", "ruolo": "ATT", "valore": 5.0, "overall": 75},
         ],
     },
 }
@@ -415,12 +572,20 @@ SERIE_B_2011_12 = {
         "budget_base": 11.0,
         "rosa": [
             {"nome": "Ferdinando Coppola", "ruolo": "POR", "valore": 2.5, "overall": 75},
+            {"nome": "Francesco Benussi", "ruolo": "POR", "valore": 1.5, "overall": 72},
             {"nome": "Angelo Ogbonna", "ruolo": "DIF", "valore": 11.0, "overall": 80},
             {"nome": "Kamil Glik", "ruolo": "DIF", "valore": 5.5, "overall": 77},
+            {"nome": "Matteo Darmian", "ruolo": "DIF", "valore": 4.5, "overall": 75},
+            {"nome": "Danilo D'Ambrosio", "ruolo": "DIF", "valore": 4.0, "overall": 75},
+            {"nome": "Valerio Di Cesare", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Giuseppe Vives", "ruolo": "CEN", "valore": 3.0, "overall": 75},
             {"nome": "Alessandro Sgrigna", "ruolo": "CEN", "valore": 3.5, "overall": 75},
-            {"nome": "Mirco Antenucci", "ruolo": "ATT", "valore": 4.5, "overall": 76},
+            {"nome": "Migjen Basha", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Simone Verdi", "ruolo": "CEN", "valore": 3.5, "overall": 74},
+            {"nome": "Alen Stevanovic", "ruolo": "CEN", "valore": 3.0, "overall": 73},
             {"nome": "Rolando Bianchi", "ruolo": "ATT", "valore": 5.0, "overall": 77},
+            {"nome": "Mirco Antenucci", "ruolo": "ATT", "valore": 4.5, "overall": 76},
+            {"nome": "Riccardo Meggiorini", "ruolo": "ATT", "valore": 3.5, "overall": 74},
         ],
     },
     "Sampdoria": {
@@ -428,12 +593,20 @@ SERIE_B_2011_12 = {
         "budget_base": 10.5,
         "rosa": [
             {"nome": "Sergio Romero", "ruolo": "POR", "valore": 7.5, "overall": 79},
-            {"nome": "Gaetano Berardi", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Angelo Da Costa", "ruolo": "POR", "valore": 1.5, "overall": 72},
             {"nome": "Daniele Gastaldello", "ruolo": "DIF", "valore": 4.5, "overall": 76},
+            {"nome": "Gaetano Berardi", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Andrea Costa", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Jonathan Rossini", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Andrea Rispoli", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Angelo Palombo", "ruolo": "CEN", "valore": 6.5, "overall": 78},
             {"nome": "Pedro Obiang", "ruolo": "CEN", "valore": 5.0, "overall": 76},
+            {"nome": "Roberto Soriano", "ruolo": "CEN", "valore": 4.0, "overall": 74},
+            {"nome": "Gianni Munari", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Pasquale Foggia", "ruolo": "CEN", "valore": 3.5, "overall": 75},
             {"nome": "Nicola Pozzi", "ruolo": "ATT", "valore": 4.5, "overall": 76},
             {"nome": "Massimo Maccarone", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+            {"nome": "Graziano Pelle", "ruolo": "ATT", "valore": 4.0, "overall": 75},
         ],
     },
     "Pescara": {
@@ -441,11 +614,19 @@ SERIE_B_2011_12 = {
         "budget_base": 9.0,
         "rosa": [
             {"nome": "Mattia Perin", "ruolo": "POR", "valore": 6.5, "overall": 77},
+            {"nome": "Luca Anania", "ruolo": "POR", "valore": 1.0, "overall": 70},
             {"nome": "Marco Capuano", "ruolo": "DIF", "valore": 3.5, "overall": 75},
+            {"nome": "Simone Romagnoli", "ruolo": "DIF", "valore": 3.0, "overall": 74},
+            {"nome": "Antonio Balzano", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Damiano Zanon", "ruolo": "DIF", "valore": 2.5, "overall": 73},
             {"nome": "Marco Verratti", "ruolo": "CEN", "valore": 8.0, "overall": 78},
             {"nome": "Emmanuel Cascione", "ruolo": "CEN", "valore": 3.0, "overall": 75},
+            {"nome": "Moussa Kone", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Danilo Soddimo", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Romulo Togni", "ruolo": "CEN", "valore": 2.0, "overall": 72},
             {"nome": "Lorenzo Insigne", "ruolo": "ATT", "valore": 7.5, "overall": 78},
             {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 7.0, "overall": 78},
+            {"nome": "Marco Sansovini", "ruolo": "ATT", "valore": 3.0, "overall": 74},
         ],
     },
     "Verona": {
@@ -453,10 +634,18 @@ SERIE_B_2011_12 = {
         "budget_base": 8.0,
         "rosa": [
             {"nome": "Rafael", "ruolo": "POR", "valore": 2.5, "overall": 74},
+            {"nome": "Nicolò Nicolas", "ruolo": "POR", "valore": 1.0, "overall": 70},
             {"nome": "Vangelis Moras", "ruolo": "DIF", "valore": 3.0, "overall": 75},
+            {"nome": "Domenico Maietta", "ruolo": "DIF", "valore": 2.5, "overall": 74},
+            {"nome": "Matteo Abbate", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Simone Scaglia", "ruolo": "DIF", "valore": 2.0, "overall": 72},
             {"nome": "Jorginho", "ruolo": "CEN", "valore": 6.0, "overall": 77},
             {"nome": "Emil Hallfredsson", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Panagiotis Tachtsidis", "ruolo": "CEN", "valore": 3.5, "overall": 74},
+            {"nome": "Gennaro Esposito", "ruolo": "CEN", "valore": 2.0, "overall": 72},
             {"nome": "Juanito Gomez", "ruolo": "ATT", "valore": 4.0, "overall": 76},
+            {"nome": "Saša Bjelanovic", "ruolo": "ATT", "valore": 2.5, "overall": 73},
+            {"nome": "Matteo Ferrari", "ruolo": "ATT", "valore": 2.5, "overall": 73},
         ],
     },
     "Padova": {
@@ -464,9 +653,18 @@ SERIE_B_2011_12 = {
         "budget_base": 7.5,
         "rosa": [
             {"nome": "Alessandro Iacobucci", "ruolo": "POR", "valore": 2.0, "overall": 73},
-            {"nome": "Trevisan", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Mattia Perin", "ruolo": "POR", "valore": 2.0, "overall": 72},
+            {"nome": "Trevor Trevisan", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Elia Legati", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Francesco Renzetti", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Michele Franco", "ruolo": "DIF", "valore": 2.0, "overall": 72},
             {"nome": "Alessandro Cuffa", "ruolo": "CEN", "valore": 2.5, "overall": 74},
+            {"nome": "Matias Italiano", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Vincenzo Italiano", "ruolo": "CEN", "valore": 2.5, "overall": 74},
+            {"nome": "Omar Milanetto", "ruolo": "CEN", "valore": 2.0, "overall": 73},
             {"nome": "Daniele Cacia", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+            {"nome": "Aniello Cutolo", "ruolo": "ATT", "valore": 3.0, "overall": 74},
+            {"nome": "Linus Hallenius", "ruolo": "ATT", "valore": 2.5, "overall": 72},
         ],
     },
     "Brescia": {
@@ -474,9 +672,18 @@ SERIE_B_2011_12 = {
         "budget_base": 7.5,
         "rosa": [
             {"nome": "Michele Arcari", "ruolo": "POR", "valore": 2.0, "overall": 73},
+            {"nome": "Nicola Leali", "ruolo": "POR", "valore": 3.5, "overall": 73},
+            {"nome": "Bartosz Salamon", "ruolo": "DIF", "valore": 4.0, "overall": 75},
             {"nome": "Marco Zambelli", "ruolo": "DIF", "valore": 2.5, "overall": 74},
-            {"nome": "Filippo Salamon", "ruolo": "DIF", "valore": 4.0, "overall": 75},
+            {"nome": "Daniele De Maio", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Fabio Daprela", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Omar El Kaddouri", "ruolo": "CEN", "valore": 4.5, "overall": 75},
+            {"nome": "Adam Vass", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Antonio Filippini", "ruolo": "CEN", "valore": 2.0, "overall": 72},
+            {"nome": "Alessio Budel", "ruolo": "CEN", "valore": 2.5, "overall": 73},
             {"nome": "Jonathas", "ruolo": "ATT", "valore": 3.5, "overall": 75},
+            {"nome": "Juan Antonio", "ruolo": "ATT", "valore": 3.0, "overall": 74},
+            {"nome": "Andrea Caracciolo", "ruolo": "ATT", "valore": 3.0, "overall": 74},
         ],
     },
     "Varese": {
@@ -484,9 +691,18 @@ SERIE_B_2011_12 = {
         "budget_base": 7.0,
         "rosa": [
             {"nome": "Walter Bressan", "ruolo": "POR", "valore": 2.0, "overall": 73},
+            {"nome": "Mathieu Moreau", "ruolo": "POR", "valore": 1.0, "overall": 70},
             {"nome": "Marco Pisano", "ruolo": "DIF", "valore": 2.0, "overall": 73},
-            {"nome": "Giulio Ebagua", "ruolo": "ATT", "valore": 3.0, "overall": 74},
+            {"nome": "Emanuele Troest", "ruolo": "DIF", "valore": 2.5, "overall": 73},
+            {"nome": "Fabrizio Grillo", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Raffaele Pucino", "ruolo": "DIF", "valore": 2.0, "overall": 72},
             {"nome": "Gianpietro Zecchin", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Filipe Gomes", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Jasmin Kurtic", "ruolo": "CEN", "valore": 3.5, "overall": 74},
+            {"nome": "Daniele Corti", "ruolo": "CEN", "valore": 2.0, "overall": 72},
+            {"nome": "Giulio Ebagua", "ruolo": "ATT", "valore": 3.0, "overall": 74},
+            {"nome": "Neto Pereira", "ruolo": "ATT", "valore": 2.5, "overall": 73},
+            {"nome": "Giuseppe De Luca", "ruolo": "ATT", "valore": 3.0, "overall": 73},
         ],
     },
     "Reggina": {
@@ -494,9 +710,18 @@ SERIE_B_2011_12 = {
         "budget_base": 7.0,
         "rosa": [
             {"nome": "Pietro Marino", "ruolo": "POR", "valore": 2.0, "overall": 72},
+            {"nome": "Christian Puggioni", "ruolo": "POR", "valore": 2.0, "overall": 72},
             {"nome": "Bruno Cirillo", "ruolo": "DIF", "valore": 2.5, "overall": 73},
-            {"nome": "Emiliano Bonazzoli", "ruolo": "ATT", "valore": 2.5, "overall": 74},
+            {"nome": "Daniel Adejo", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Andrea Rizzato", "ruolo": "DIF", "valore": 2.0, "overall": 72},
+            {"nome": "Maurizio Cosenza", "ruolo": "DIF", "valore": 2.0, "overall": 72},
             {"nome": "Nicolas Viola", "ruolo": "CEN", "valore": 3.0, "overall": 74},
+            {"nome": "Simone Missiroli", "ruolo": "CEN", "valore": 3.5, "overall": 75},
+            {"nome": "Antonino Barilla", "ruolo": "CEN", "valore": 2.5, "overall": 73},
+            {"nome": "Matteo Castiglia", "ruolo": "CEN", "valore": 2.0, "overall": 72},
+            {"nome": "Emiliano Bonazzoli", "ruolo": "ATT", "valore": 2.5, "overall": 74},
+            {"nome": "Fabio Ceravolo", "ruolo": "ATT", "valore": 3.0, "overall": 74},
+            {"nome": "Alessio Campagnacci", "ruolo": "ATT", "valore": 2.0, "overall": 72},
         ],
     },
 }
@@ -509,9 +734,6 @@ EXTRA_MARKET_PLAYERS = [
     {"nome": "Neymar", "ruolo": "ATT", "valore": 36.0, "overall": 88, "club": "Santos / Estero"},
     {"nome": "Paul Pogba", "ruolo": "CEN", "valore": 22.0, "overall": 86, "club": "Manchester Utd / Estero"},
     {"nome": "Mario Balotelli", "ruolo": "ATT", "valore": 24.0, "overall": 86, "club": "Manchester City / Estero"},
-    {"nome": "Fabio Quagliarella", "ruolo": "ATT", "valore": 16.0, "overall": 84, "club": "Mercato Serie A"},
-    {"nome": "Ciro Immobile", "ruolo": "ATT", "valore": 15.0, "overall": 83, "club": "Pescara / Serie B"},
-    {"nome": "Miralem Pjanic", "ruolo": "CEN", "valore": 18.0, "overall": 84, "club": "Roma / Estero"},
     {"nome": "Angel Di Maria", "ruolo": "ATT", "valore": 24.0, "overall": 85, "club": "Real Madrid / Estero"},
     {"nome": "Xavi Hernandez", "ruolo": "CEN", "valore": 32.0, "overall": 91, "club": "Barcellona / Estero"},
     {"nome": "Andres Iniesta", "ruolo": "CEN", "valore": 33.0, "overall": 90, "club": "Barcellona / Estero"},
@@ -527,6 +749,9 @@ EXTRA_MARKET_PLAYERS = [
     {"nome": "Radamel Falcao", "ruolo": "ATT", "valore": 25.0, "overall": 85, "club": "Atletico Madrid / Estero"},
     {"nome": "Vincent Kompany", "ruolo": "DIF", "valore": 21.0, "overall": 85, "club": "Manchester City / Estero"},
     {"nome": "Gareth Bale", "ruolo": "CEN", "valore": 25.0, "overall": 85, "club": "Tottenham / Estero"},
+    {"nome": "Thibaut Courtois", "ruolo": "POR", "valore": 14.0, "overall": 81, "club": "Atletico Madrid / Estero"},
+    {"nome": "Eden Hazard", "ruolo": "CEN", "valore": 24.0, "overall": 84, "club": "Lille / Estero"},
+    {"nome": "Marco Reus", "ruolo": "CEN", "valore": 21.0, "overall": 83, "club": "Borussia M'gladbach / Estero"},
 ]
 
 
@@ -574,6 +799,21 @@ def default_zone_for_role(ruolo: str) -> str:
     if ruolo == "CEN":
         return "CEN"
     return "ATT"
+
+
+def pick_balanced_starters(rosa: list) -> set:
+    sorted_by_ovr = sorted(rosa, key=lambda x: x["overall"], reverse=True)
+    selected = []
+    targets = {"POR": 1, "DIF": 4, "CEN": 4, "ATT": 2}
+    for role, count in targets.items():
+        role_players = [p for p in sorted_by_ovr if p["ruolo"] == role]
+        selected.extend(role_players[:count])
+    chosen_names = {p["nome"] for p in selected}
+    for p in sorted_by_ovr:
+        if len(chosen_names) >= 11:
+            break
+        chosen_names.add(p["nome"])
+    return chosen_names
 
 
 def init_db():
@@ -864,12 +1104,15 @@ def team_strength(team_name: str, player_squad: list, is_user_team: bool, diffic
         starters = [p for p in pool if p.get("starter")]
         lineup = starters[:11] if len(starters) >= 7 else sorted(pool, key=lambda x: x["overall"], reverse=True)[:11]
         avg_ovr = sum(p["overall"] for p in lineup) / len(lineup)
+        avg_stamina = sum((p.get("stamina") if p.get("stamina") is not None else 100) for p in lineup) / len(lineup)
+        stamina_mod = (avg_stamina - 80.0) * 0.035
         bonus = DIFFICULTY_MULTIPLIERS.get(difficulty, DIFFICULTY_MULTIPLIERS["medio"])["ai_bonus"]
         fit = formation_fit_bonus(lineup, formation)
-        return avg_ovr - bonus + fit
+        return avg_ovr - bonus + fit + stamina_mod
     base_squad = get_team_roster(team_name)
     if base_squad:
-        return sum(p["overall"] for p in base_squad) / len(base_squad)
+        top11 = sorted(base_squad, key=lambda x: x["overall"], reverse=True)[:11]
+        return sum(p["overall"] for p in top11) / len(top11)
     return 75.0
 
 
@@ -920,7 +1163,7 @@ def hydrate_career(row) -> dict:
         if p.get("zona") not in PITCH_ZONES:
             p["zona"] = default_zone_for_role(p.get("ruolo", "CEN"))
     if squad and not any(p.get("starter") for p in squad):
-        top_names = {p["nome"] for p in sorted(squad, key=lambda x: x["overall"], reverse=True)[:11]}
+        top_names = pick_balanced_starters(squad)
         for p in squad:
             p["starter"] = p["nome"] in top_names
     item["squad"] = squad
@@ -1178,6 +1421,12 @@ def step_single_matchday(career: dict):
     for p in squad:
         if (p.get("injured_days") or 0) > 0:
             p["injured_days"] = max(0, int(p["injured_days"]) - 1)
+            p["stamina"] = min(100, int(p.get("stamina", 80)) + 12)
+        elif p.get("starter"):
+            drain = random.randint(5, 10)
+            p["stamina"] = max(45, int(p.get("stamina", 100)) - drain)
+        else:
+            p["stamina"] = min(100, int(p.get("stamina", 80)) + 14)
 
     league_inj = []
     for item in (career.get("league_injuries") or []):
@@ -1238,7 +1487,7 @@ def step_single_matchday(career: dict):
         st2 = team_strength(t2, squad, False, diff, formation)
         d_s = (st1 - st2) / 8.0
         g1 = max(0, int(round(random.gauss(1.3 + d_s * 0.6, 1.0))))
-        g2 = max(0, int(round(random.gauss(1.15 - d_s * 0.6, 1.0))))
+        g2 = max(0, int(round(random.gauss(1.15 - d_s * 0.6, 0.95))))
         apply_result(active_map, t1, g1, g2)
         apply_result(active_map, t2, g2, g1)
 
@@ -1497,7 +1746,9 @@ def state():
             "citta": info["citta"],
             "budget_base": info["budget_base"],
             "num_giocatori": len(info["rosa"]),
+            "avg_ovr": round(sum(p["overall"] for p in info["rosa"]) / len(info["rosa"]), 1),
             "stadium": STADIUMS.get(team, "Stadio di Casa"),
+            "objective": TEAM_OBJECTIVES.get(team, {}).get("label", "Metà Classifica"),
         }
         for team, info in SERIE_A_2011_12.items()
     ]
@@ -1507,7 +1758,9 @@ def state():
             "citta": info["citta"],
             "budget_base": info["budget_base"],
             "num_giocatori": len(info["rosa"]),
+            "avg_ovr": round(sum(p["overall"] for p in info["rosa"]) / len(info["rosa"]), 1),
             "stadium": STADIUMS.get(team, "Stadio di Casa"),
+            "objective": TEAM_OBJECTIVES.get(team, {}).get("label", "Zona Playoff"),
         }
         for team, info in SERIE_B_2011_12.items()
     ]
@@ -1592,7 +1845,7 @@ def create_career():
         dict(p, injured_days=0, stamina=100, zona=default_zone_for_role(p["ruolo"]))
         for p in team_data["rosa"]
     ]
-    top_names = {p["nome"] for p in sorted(rosa, key=lambda x: x["overall"], reverse=True)[:11]}
+    top_names = pick_balanced_starters(rosa)
     for p in rosa:
         p["starter"] = p["nome"] in top_names
 
@@ -1644,7 +1897,7 @@ def create_career():
     db.close()
 
     league_label = "Serie B" if is_serie_b else "Serie A"
-    return jsonify({"id": career_id, "message": f"Carriera {league_label} con {team_name} creata!"}), 201
+    return jsonify({"id": career_id, "message": f"Carriera {league_label} con {team_name} creata ({len(rosa)} giocatori in rosa)!"}), 201
 
 
 @app.route("/api/careers/<int:career_id>/formation", methods=["POST"])
@@ -1791,6 +2044,7 @@ def train_squad(career_id: int):
 
     squad = career["squad"]
     for p in squad:
+        p["stamina"] = 100
         if (p.get("injured_days") or 0) > 0:
             p["injured_days"] = max(0, int(p["injured_days"]) - 1)
 
@@ -1816,7 +2070,7 @@ def train_squad(career_id: int):
     db.commit()
     db.close()
 
-    return jsonify({"message": f"Ritiro completato! {chosen['nome']} sale a {chosen['overall']} OVR!"})
+    return jsonify({"message": f"Ritiro completato! Energia al 100% per tutti e {chosen['nome']} sale a {chosen['overall']} OVR!"})
 
 
 @app.route("/api/careers/<int:career_id>/play", methods=["POST"])
@@ -2055,13 +2309,13 @@ def transfer_action(career_id: int):
         if idx is None:
             db.close()
             return jsonify({"error": "Giocatore non presente nella tua rosa."}), 404
-        if len(squad) <= 5:
+        if len(squad) <= 11:
             db.close()
-            return jsonify({"error": "Devi mantenere almeno 5 giocatori in rosa."}), 400
+            return jsonify({"error": "Devi mantenere almeno 11 giocatori in rosa per scendere in campo."}), 400
 
         sold = squad.pop(idx)
         budget = round(budget + float(sold["valore"]), 1)
-        msg = f"Ceduto {sold['nome']} per €{float(sold['valore']):.1f}M!"
+        msg = f"Ceduto {sold['nome']} per €{float(sold['valore']):.1f}M! Nuovo budget: €{budget:.1f}M."
 
     else:
         db.close()
